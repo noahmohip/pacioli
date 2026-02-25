@@ -1,5 +1,5 @@
 # Firebase Setup Guide
-## Google Sign-In + Progress Tracking for Accounting By Noah
+## Google Sign-In + Progress Tracking for Pacioli
 
 This guide takes about 5–10 minutes. Everything is free on Firebase's Spark plan.
 
@@ -13,7 +13,7 @@ This guide takes about 5–10 minutes. Everything is free on Firebase's Spark pl
 | `chapter1.html` | Chapter 1: Intro to Accounting & Business |
 | `chapter2.html` | Chapter 2: Analyzing Transactions |
 | `dashboard.html` | Student dashboard — streaks, progress, mastery tests |
-| `logo-accounting-by-noah.png` | Logo (keep in same folder) |
+| `logo-pacioli.png` | Logo (keep in same folder) |
 
 All four HTML files share **the same Firebase project and config.**
 
@@ -22,7 +22,7 @@ All four HTML files share **the same Firebase project and config.**
 ## Step 1 — Create a Firebase Project
 
 1. Go to https://console.firebase.google.com
-2. Click **Add project**, name it `accounting-by-noah`
+2. Click **Add project**, name it `pacioli`
 3. Google Analytics is optional — fine to disable it
 
 ## Step 2 — Enable Google Sign-In
@@ -38,7 +38,7 @@ All four HTML files share **the same Firebase project and config.**
 ## Step 4 — Add Your Domain
 
 1. **Authentication → Settings → Authorized domains** → **Add domain**
-2. Enter your GitHub Pages domain (e.g. `yourusername.github.io`)
+2. Enter your GitHub Pages domain (e.g. `noahmohip.github.io`
 
 ## Step 5 — Get Your Config
 
@@ -60,7 +60,16 @@ All four must have identical values — they all use the same Firebase project.
 
 ```bash
 git add .
-git commit -m "Deploy Accounting By Noah"
+git commit -m "Deploy Pacioli"
+git push
+```
+
+Your site will be live at: **https://noahmohip.github.io/pacioli**
+
+> Make sure GitHub Pages is set to deploy from the `main` branch root in repo Settings → Pages.
+
+```bash
+# (remove duplicate push below)
 git push
 ```
 
