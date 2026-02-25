@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard | Accounting By Noah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0d1117;--surface:#161b22;--surface2:#1c2333;--surface3:#222d3e;
+      --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.13);
+      --text:#e8edf3;--muted:#b8c4d4;--muted2:#8b96a8;
+      --gold:#d4a843;--gold-dim:rgba(212,168,67,.12);--gold-bright:rgba(212,168,67,.25);
+      --green:#2dba7e;--green-dim:rgba(45,186,126,.11);--green-bright:rgba(45,186,126,.25);
+      --red:#f06060;--red-dim:rgba(240,96,96,.1);--blue:#4f9cf9;
+      --purple:#a78bfa;--purple-dim:rgba(167,139,250,.1);
+      --orange:#fb923c;--orange-dim:rgba(251,146,60,.1);
+      --radius:14px;--radius-sm:9px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;min-height:100vh;}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:100;height:64px;display:flex;align-items:center;gap:16px;padding:0 32px;background:rgba(13,17,23,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+    .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);}
+    .nav-logo{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;overflow:hidden;flex-shrink:0;background:rgba(255,255,255,.03);border:1px solid var(--border);box-shadow:0 0 14px rgba(45,186,126,.16);}
+    .nav-logo img{width:100%;height:100%;object-fit:contain;}
+    .nav-brand-text{font-family:"Playfair Display",serif;font-size:15px;font-weight:700;line-height:1.2;}
+    .nav-brand-text small{display:block;font-family:"DM Sans",sans-serif;font-size:10px;font-weight:400;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;}
+    .nav-spacer{flex:1;}
+    .nav-btn{padding:8px 16px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .15s;text-decoration:none;display:inline-flex;align-items:center;gap:7px;}
+    .nav-btn:hover{border-color:var(--border2);}
+    .nav-btn.green{background:var(--green-dim);border-color:var(--green-bright);color:var(--green);}
+
+    /* AUTH */
+    .nav-auth-wrap{position:relative;}
+    .user-btn{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;color:var(--text);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;}
+    .user-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;}
+    .user-avatar-ph{width:26px;height:26px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green-bright);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--green);}
+    .profile-dd{display:none;position:absolute;top:calc(100% + 10px);right:0;width:200px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);overflow:hidden;z-index:200;}
+    .profile-dd.open{display:block;}
+    .pd-head{padding:14px 16px;border-bottom:1px solid var(--border);}
+    .pd-name{font-weight:600;font-size:13px;}
+    .pd-email{font-size:11px;color:var(--muted2);margin-top:2px;}
+    .dd-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;background:none;border:none;cursor:pointer;color:var(--muted);font-family:"DM Sans",sans-serif;font-size:13px;transition:background .12s;text-align:left;}
+    .dd-item:hover{background:var(--surface2);color:var(--text);}
+    .dd-item.danger:hover{color:var(--red);}
+
+    /* AUTH MODAL */
+    .auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(12px);z-index:9000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+    .auth-overlay.open{opacity:1;pointer-events:all;}
+    .auth-modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:40px 36px;width:calc(100% - 48px);max-width:380px;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.6);}
+    .auth-logo-ring{width:56px;height:56px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green-bright);display:grid;place-items:center;margin:0 auto 16px;}
+    .auth-modal h3{font-family:"Playfair Display",serif;font-size:22px;font-weight:900;margin-bottom:8px;}
+    .auth-modal p{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:24px;}
+    .google-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 20px;border-radius:10px;background:#fff;border:none;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:600;color:#1a1a1a;transition:opacity .15s;}
+    .google-btn:hover{opacity:.9;}
+    .auth-divider{font-size:12px;color:var(--muted2);margin:14px 0;}
+    .auth-skip{background:none;border:none;color:var(--muted2);font-family:"DM Sans",sans-serif;font-size:13px;cursor:pointer;}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface3);border:1px solid var(--border2);border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;color:var(--text);z-index:9999;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    #cursorCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9990;}
+
+    /* MAIN LAYOUT */
+    .dash-layout{max-width:1200px;margin:0 auto;padding:40px 32px 80px;}
+    @media(max-width:768px){.dash-layout{padding:24px 18px 60px;}}
+
+    /* PAGE HEADER */
+    .dash-header{margin-bottom:36px;}
+    .dash-eyebrow{font-family:"DM Mono",monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:8px;}
+    .dash-title{font-family:"Playfair Display",serif;font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1.1;margin-bottom:6px;}
+    .dash-subtitle{font-size:14px;color:var(--muted);}
+
+    /* STAT CARDS ROW */
+    .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+    @media(max-width:900px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:480px){.stat-row{grid-template-columns:1fr 1fr;}}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s,transform .18s;}
+    .stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+    .stat-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;}
+    .stat-val{font-family:"Playfair Display",serif;font-size:32px;font-weight:900;line-height:1;margin-bottom:4px;}
+    .stat-label{font-size:12px;color:var(--muted2);font-family:"DM Mono",monospace;letter-spacing:.05em;}
+    .stat-sub{font-size:11px;color:var(--muted2);margin-top:6px;}
+    .stat-card.streak .stat-icon{background:rgba(251,146,60,.12);} .stat-card.streak .stat-val{color:var(--orange);}
+    .stat-card.chapters .stat-icon{background:var(--green-dim);} .stat-card.chapters .stat-val{color:var(--green);}
+    .stat-card.score .stat-icon{background:var(--gold-dim);} .stat-card.score .stat-val{color:var(--gold);}
+    .stat-card.tests .stat-icon{background:var(--purple-dim);} .stat-card.tests .stat-val{color:var(--purple);}
+
+    /* SECTION TITLE */
+    .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+    .sec-head h2{font-family:"Playfair Display",serif;font-size:20px;font-weight:900;}
+    .sec-tag{font-family:"DM Mono",monospace;font-size:10px;font-weight:500;color:var(--muted2);letter-spacing:.08em;text-transform:uppercase;}
+
+    /* CHAPTER CARDS */
+    .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:40px;}
+    .ch-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 22px 18px;position:relative;overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:border-color .18s,transform .18s;}
+    .ch-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+    .ch-card.live{border-color:rgba(45,186,126,.2);}
+    .ch-card.live:hover{border-color:rgba(45,186,126,.4);}
+    .ch-card-num{font-family:"DM Mono",monospace;font-size:10px;font-weight:500;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+    .ch-card-title{font-family:"Playfair Display",serif;font-size:16px;font-weight:700;line-height:1.3;margin-bottom:14px;}
+    .ch-prog-bar{height:3px;background:var(--surface3);border-radius:2px;margin-bottom:8px;overflow:hidden;}
+    .ch-prog-fill{height:100%;border-radius:2px;transition:width .5s ease;}
+    .ch-prog-fill.green{background:var(--green);}
+    .ch-prog-meta{display:flex;justify-content:space-between;align-items:center;}
+    .ch-prog-pct{font-family:"DM Mono",monospace;font-size:11px;color:var(--muted2);}
+    .ch-badge{font-family:"DM Mono",monospace;font-size:9px;font-weight:500;padding:3px 9px;border-radius:5px;letter-spacing:.05em;}
+    .ch-badge.live{background:var(--green-dim);color:var(--green);border:1px solid var(--green-bright);}
+    .ch-badge.soon{background:var(--surface2);color:var(--muted2);border:1px solid var(--border);}
+    .ch-score-chip{font-family:"DM Mono",monospace;font-size:10px;color:var(--gold);margin-top:8px;display:flex;align-items:center;gap:6px;}
+
+    /* STREAK CALENDAR */
+    .streak-section{margin-bottom:40px;}
+    .streak-cal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 24px;}
+    .streak-days{display:flex;gap:5px;flex-wrap:wrap;margin-top:16px;}
+    .streak-dot{width:14px;height:14px;border-radius:3px;background:var(--surface3);}
+    .streak-dot.active{background:var(--green);}
+    .streak-dot.today{background:var(--green);box-shadow:0 0 6px rgba(45,186,126,.5);}
+    .streak-dot.partial{background:rgba(45,186,126,.35);}
+    .streak-legend{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--muted2);font-family:"DM Mono",monospace;align-items:center;}
+    .streak-legend span{display:flex;align-items:center;gap:5px;}
+    .streak-info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px;}
+    .streak-stat{text-align:center;padding:14px;background:var(--surface2);border-radius:10px;}
+    .streak-stat-val{font-family:"DM Mono",monospace;font-size:22px;font-weight:500;color:var(--orange);}
+    .streak-stat-label{font-size:11px;color:var(--muted2);margin-top:4px;}
+
+    /* MASTERY TESTS SECTION */
+    .tests-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:40px;}
+    .test-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;cursor:pointer;transition:border-color .18s,transform .18s;}
+    .test-card:hover{border-color:rgba(167,139,250,.35);transform:translateY(-2px);}
+    .test-card.locked{opacity:.5;cursor:not-allowed;}
+    .test-card.locked:hover{transform:none;border-color:var(--border);}
+    .test-card.completed{border-color:rgba(45,186,126,.25);}
+    .test-card-eyebrow{font-family:"DM Mono",monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+    .test-card-title{font-family:"Playfair Display",serif;font-size:17px;font-weight:700;line-height:1.3;margin-bottom:10px;}
+    .test-card-meta{font-size:12px;color:var(--muted2);line-height:1.7;margin-bottom:16px;}
+    .test-card-parts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+    .test-part{padding:4px 10px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--muted);font-family:"DM Mono",monospace;}
+    .test-start-btn{padding:10px 20px;border-radius:9px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);color:var(--purple);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;width:100%;}
+    .test-start-btn:hover{background:rgba(167,139,250,.22);}
+    .test-score-badge{font-family:"DM Mono",monospace;font-size:12px;color:var(--green);background:var(--green-dim);border:1px solid var(--green-bright);padding:3px 10px;border-radius:6px;}
+
+    /* ── MASTERY TEST MODAL ── */
+    .test-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);z-index:9200;display:flex;align-items:flex-start;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;overflow-y:auto;}
+    .test-overlay.open{opacity:1;pointer-events:all;}
+    .test-modal{background:var(--surface);border:1px solid var(--border2);border-radius:22px;width:100%;max-width:680px;margin:auto;box-shadow:0 40px 100px rgba(0,0,0,.6);overflow:hidden;}
+    .tm-header{padding:28px 32px 24px;border-bottom:1px solid var(--border);background:var(--surface2);}
+    .tm-eyebrow{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:6px;}
+    .tm-header h3{font-family:"Playfair Display",serif;font-size:22px;font-weight:900;margin-bottom:4px;}
+    .tm-meta{font-size:12px;color:var(--muted2);display:flex;gap:16px;flex-wrap:wrap;}
+    .tm-meta span{display:flex;align-items:center;gap:5px;font-family:"DM Mono",monospace;}
+    .tm-progress-bar{height:3px;background:var(--surface3);margin-top:16px;border-radius:2px;overflow:hidden;}
+    .tm-prog-fill{height:100%;background:var(--purple);border-radius:2px;transition:width .4s;}
+    .tm-body{padding:28px 32px;}
+    .tm-section-head{font-family:"DM Mono",monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin-bottom:16px;padding:8px 12px;background:rgba(167,139,250,.06);border-radius:7px;border:1px solid rgba(167,139,250,.15);}
+    .tm-q{margin-bottom:24px;}
+    .tm-q-text{font-size:15px;font-weight:600;color:var(--text);line-height:1.55;margin-bottom:12px;}
+    .tm-q-num{font-family:"DM Mono",monospace;font-size:11px;color:var(--muted2);margin-bottom:6px;}
+    .tm-mc-opts{display:grid;gap:7px;}
+    .tm-mc-opt{padding:11px 14px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;line-height:1.5;text-align:left;display:flex;align-items:flex-start;gap:10px;width:100%;}
+    .tm-mc-opt:hover:not(.locked){border-color:rgba(167,139,250,.35);color:var(--text);}
+    .tm-mc-opt.selected{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08);color:var(--text);}
+    .tm-mc-opt.correct{border-color:rgba(45,186,126,.4);background:rgba(45,186,126,.08);color:var(--green);}
+    .tm-mc-opt.wrong{border-color:rgba(240,96,96,.4);background:rgba(240,96,96,.07);color:var(--red);}
+    .tm-mc-opt.reveal{border-color:rgba(45,186,126,.2);color:var(--green);opacity:.7;}
+    .tm-mc-opt.locked{cursor:default;}
+    .tm-letter{font-family:"DM Mono",monospace;font-size:11px;color:var(--muted2);flex-shrink:0;padding-top:1px;width:16px;}
+
+    /* Matching */
+    .match-grid{display:grid;gap:10px;margin-top:4px;}
+    .match-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;}
+    @media(max-width:580px){.match-row{grid-template-columns:1fr;}}
+    .match-term{padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;color:var(--text);}
+    .match-arrow{font-size:14px;color:var(--muted2);text-align:center;flex-shrink:0;}
+    .match-sel{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:"DM Sans",sans-serif;font-size:12px;color:var(--text);outline:none;cursor:pointer;}
+    .match-sel:focus{border-color:rgba(167,139,250,.4);}
+    .match-sel.correct{background:rgba(45,186,126,.08);border-color:rgba(45,186,126,.35);color:var(--green);}
+    .match-sel.wrong{background:rgba(240,96,96,.07);border-color:rgba(240,96,96,.3);color:var(--red);}
+
+    /* Journal entries */
+    .je-table-wrap{overflow-x:auto;margin-top:8px;}
+    .je-table{width:100%;border-collapse:collapse;font-size:13px;}
+    .je-table th{padding:8px 12px;text-align:left;font-family:"DM Mono",monospace;font-size:9px;color:var(--muted2);letter-spacing:.07em;text-transform:uppercase;background:var(--surface3);border-bottom:1px solid var(--border);}
+    .je-table th:last-child,.je-table td:last-child{text-align:right;}
+    .je-table td{padding:7px 12px;border-bottom:1px solid var(--border);}
+    .je-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:"DM Sans",sans-serif;font-size:12px;color:var(--text);outline:none;}
+    .je-inp:focus{border-color:rgba(167,139,250,.4);}
+    .je-inp.correct{background:rgba(45,186,126,.08);border-color:rgba(45,186,126,.35);color:var(--green);}
+    .je-inp.wrong{background:rgba(240,96,96,.07);border-color:rgba(240,96,96,.3);color:var(--red);}
+    .je-add-row{margin-top:6px;}
+    .je-add-btn{padding:6px 14px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:"DM Sans",sans-serif;font-size:12px;cursor:pointer;}
+    .je-add-btn:hover{border-color:var(--border2);color:var(--text);}
+
+    /* Test footer */
+    .tm-footer{padding:20px 32px 28px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    .tm-submit{padding:12px 28px;border-radius:10px;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);color:var(--purple);font-family:"DM Sans",sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+    .tm-submit:hover{background:rgba(167,139,250,.24);}
+    .tm-submit:disabled{opacity:.4;cursor:default;}
+    .tm-cancel{padding:10px 20px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+    .tm-timer{font-family:"DM Mono",monospace;font-size:14px;font-weight:500;color:var(--muted2);display:flex;align-items:center;gap:6px;}
+    .tm-timer.warn{color:var(--orange);}
+    .tm-timer.danger{color:var(--red);}
+
+    /* Test results */
+    .tm-result{padding:32px;text-align:center;}
+    .tm-result-ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;font-family:"DM Mono",monospace;font-size:22px;font-weight:500;}
+    .tm-result-ring.pass{background:var(--green-dim);border:2px solid rgba(45,186,126,.4);color:var(--green);}
+    .tm-result-ring.fail{background:var(--red-dim);border:2px solid rgba(240,96,96,.3);color:var(--red);}
+    .tm-result h3{font-family:"Playfair Display",serif;font-size:24px;font-weight:900;margin-bottom:8px;}
+    .tm-result p{font-size:14px;color:var(--muted);line-height:1.7;max-width:400px;margin:0 auto 24px;}
+    .tm-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0;text-align:center;}
+    .tm-bd-item{padding:14px;background:var(--surface2);border-radius:10px;}
+    .tm-bd-val{font-family:"DM Mono",monospace;font-size:18px;font-weight:500;color:var(--text);}
+    .tm-bd-label{font-size:11px;color:var(--muted2);margin-top:4px;}
+    .tm-result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+    .tm-retry-btn{padding:11px 22px;border-radius:9px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);color:var(--purple);font-family:"DM Sans",sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+    .tm-done-btn{padding:11px 22px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:"DM Sans",sans-serif;font-size:14px;font-weight:600;cursor:pointer;}
+
+    /* Confetti */
+    .conf-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9995;animation:confFall linear forwards;}
+    @keyframes confFall{0%{transform:translateY(0) rotate(0);opacity:1;}100%{transform:translateY(240px) rotate(720deg);opacity:0;}}
+
+    /* Recent activity */
+    .activity-list{display:flex;flex-direction:column;gap:0;}
+    .act-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+    .act-item:last-child{border-bottom:none;}
+    .act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .act-dot.green{background:var(--green);}
+    .act-dot.gold{background:var(--gold);}
+    .act-dot.purple{background:var(--purple);}
+    .act-dot.blue{background:var(--blue);}
+    .act-text{flex:1;font-size:13px;color:var(--muted);line-height:1.5;}
+    .act-text b{color:var(--text);font-weight:600;}
+    .act-time{font-family:"DM Mono",monospace;font-size:10px;color:var(--muted2);flex-shrink:0;}
+
+    /* Sign in prompt */
+    .signin-prompt{background:var(--surface);border:1px solid rgba(45,186,126,.2);border-radius:16px;padding:40px;text-align:center;margin-bottom:32px;}
+    .signin-prompt h3{font-family:"Playfair Display",serif;font-size:22px;font-weight:900;margin-bottom:8px;}
+    .signin-prompt p{font-size:14px;color:var(--muted);line-height:1.7;max-width:440px;margin:0 auto 22px;}
+    .signin-big-btn{display:inline-flex;align-items:center;gap:12px;padding:13px 28px;border-radius:10px;background:#fff;border:none;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:600;color:#1a1a1a;transition:opacity .15s;}
+    .signin-big-btn:hover{opacity:.9;}
+
+    /* Responsive */
+    @media(max-width:600px){
+      .tm-breakdown{grid-template-columns:1fr 1fr;}
+      .streak-info{grid-template-columns:1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-brand">
+      <div class="nav-logo"><img src="logo-accounting-by-noah.png" alt="logo"></div>
+      <div class="nav-brand-text">Accounting By Noah<small>Learning Portal</small></div>
+    </a>
+    <div class="nav-spacer"></div>
+    <a href="chapter1.html" class="nav-btn">Ch 1</a>
+    <a href="chapter2.html" class="nav-btn">Ch 2</a>
+    <div id="navAuth">
+      <button class="nav-btn green" onclick="openAuthModal()" style="display:flex;align-items:center;gap:7px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Log In
+      </button>
+    </div>
+  </nav>
+
+  <!-- CURSOR -->
+  <canvas id="cursorCanvas"></canvas>
+  <div id="toast"></div>
+
+  <!-- AUTH MODAL -->
+  <div class="auth-overlay" id="authModal" onclick="if(event.target===this)closeAuthModal()">
+    <div class="auth-modal">
+      <div class="auth-logo-ring"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2dba7e" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <h3>Sign in to track progress</h3>
+      <p>Your streak, quiz scores, and checklist are saved across all devices when you're signed in.</p>
+      <button class="google-btn" onclick="signInWithGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.66l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="auth-divider">or</div>
+      <button class="auth-skip" onclick="closeAuthModal()">Continue without signing in</button>
+    </div>
+  </div>
+
+  <!-- MASTERY TEST MODAL -->
+  <div class="test-overlay" id="testOverlay" onclick="if(event.target===this)cancelTest()">
+    <div class="test-modal" id="testModal">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div class="dash-layout">
+
+    <!-- Header -->
+    <div class="dash-header">
+      <div class="dash-eyebrow">Student Dashboard</div>
+      <h1 class="dash-title" id="dashGreeting">Welcome back</h1>
+      <p class="dash-subtitle" id="dashSubtitle">Track your progress, keep your streak, and test your mastery.</p>
+    </div>
+
+    <!-- Sign-in prompt (shown when not signed in) -->
+    <div class="signin-prompt" id="signinPrompt" style="display:none;">
+      <h3>Sign in to unlock your dashboard</h3>
+      <p>Progress tracking, daily streaks, and test scores are saved to your account. Sign in with Google to get started.</p>
+      <button class="signin-big-btn" onclick="signInWithGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.66l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stat-row">
+      <div class="stat-card streak">
+        <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="stat-val" id="statStreak">0</div>
+        <div class="stat-label">DAY STREAK</div>
+        <div class="stat-sub" id="statStreakSub">Start studying to begin your streak</div>
+      </div>
+      <div class="stat-card chapters">
+        <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2dba7e" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <div class="stat-val" id="statChapters">0/2</div>
+        <div class="stat-label">CHAPTERS ACTIVE</div>
+        <div class="stat-sub" id="statChaptersSub">2 chapters live</div>
+      </div>
+      <div class="stat-card score">
+        <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4a843" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="stat-val" id="statAvg">—</div>
+        <div class="stat-label">BEST QUIZ SCORE</div>
+        <div class="stat-sub" id="statAvgSub">Take a recap quiz to set a score</div>
+      </div>
+      <div class="stat-card tests">
+        <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <div class="stat-val" id="statTests">0</div>
+        <div class="stat-label">TESTS PASSED</div>
+        <div class="stat-sub" id="statTestsSub">Take a mastery test below</div>
+      </div>
+    </div>
+
+    <!-- STREAK SECTION -->
+    <div class="streak-section">
+      <div class="sec-head"><h2>Daily Streak</h2><span class="sec-tag">Last 30 days</span></div>
+      <div class="streak-cal">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Each dot = one day of study activity</div>
+        <div class="streak-days" id="streakDots"></div>
+        <div class="streak-legend">
+          <span><div class="streak-dot active" style="width:12px;height:12px;display:inline-block;border-radius:3px;"></div> Active</span>
+          <span><div class="streak-dot" style="width:12px;height:12px;display:inline-block;border-radius:3px;background:var(--surface3);"></div> Inactive</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--muted2);">&#127769; activity updates when you study</span>
+        </div>
+        <div class="streak-info">
+          <div class="streak-stat"><div class="streak-stat-val" id="currentStreak">0</div><div class="streak-stat-label">Current streak</div></div>
+          <div class="streak-stat"><div class="streak-stat-val" id="longestStreak">0</div><div class="streak-stat-label">Longest streak</div></div>
+          <div class="streak-stat"><div class="streak-stat-val" id="totalDays">0</div><div class="streak-stat-label">Total active days</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAPTER PROGRESS -->
+    <div style="margin-bottom:40px;">
+      <div class="sec-head"><h2>Chapter Progress</h2><span class="sec-tag">2 live chapters</span></div>
+      <div class="ch-grid" id="chapterGrid"></div>
+    </div>
+
+    <!-- MASTERY TESTS -->
+    <div style="margin-bottom:40px;">
+      <div class="sec-head">
+        <h2>Mastery Tests</h2>
+        <span class="sec-tag">Timed exams</span>
+      </div>
+      <div class="tests-grid" id="testsGrid"></div>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div>
+      <div class="sec-head"><h2>Recent Activity</h2><span class="sec-tag" id="activityCount">Loading...</span></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 24px;">
+        <div class="activity-list" id="activityList">
+          <div style="text-align:center;padding:24px;color:var(--muted2);font-size:13px;">Sign in to see your activity history.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end dash-layout -->
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, serverTimestamp, collection, query, orderBy, limit, getDocs }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey:            "AIzaSyAPWmZttt-N29lZceK2dJEVqfU80YbqBXY",
+      authDomain:        "accounting-by-noah.firebaseapp.com",
+      projectId:         "accounting-by-noah",
+      storageBucket:     "accounting-by-noah.firebasestorage.app",
+      messagingSenderId: "855215961646",
+      appId:             "1:855215961646:web:9eda0eb4fae7b8710a51bf"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+    let currentUser = null;
+
+    // ─── MASTERY TEST BANK ──────────────────────────────────────────────────
+    const TESTS = [
+      {
+        id: "ch1-mastery",
+        chapter: 1,
+        title: "Chapter 1 Mastery Test",
+        subtitle: "Intro to Accounting & Business",
+        time: 15 * 60,
+        pass: 70,
+        sections: [
+          {
+            title: "Part A — Multiple Choice",
+            questions: [
+              { type: "mc", q: "What is the primary purpose of accounting?", opts: ["To minimize taxes","To provide information for decision-making","To replace the need for budgets","To calculate net income only"], ans: 1 },
+              { type: "mc", q: "Which of the following is the correct formula for profit?", opts: ["Assets − Liabilities","Revenues + Expenses","Revenues − Expenses","Liabilities − Equity"], ans: 2 },
+              { type: "mc", q: "The Financial Accounting Standards Board (FASB) primarily:", opts: ["Collects corporate income taxes","Sets U.S. accounting standards","Audits public companies","Issues stock certificates"], ans: 1 },
+              { type: "mc", q: "Which assumption states that a business will continue operating indefinitely?", opts: ["Monetary unit assumption","Time period assumption","Business entity assumption","Going concern assumption"], ans: 3 },
+              { type: "mc", q: "Which principle requires assets to be recorded at their original purchase price?", opts: ["Revenue recognition principle","Historical cost principle","Matching principle","Full disclosure principle"], ans: 1 },
+              { type: "mc", q: "The accounting equation is:", opts: ["Assets = Revenues − Expenses","Assets = Liabilities + Stockholders\' Equity","Liabilities = Assets + Equity","Equity = Assets + Liabilities"], ans: 1 },
+              { type: "mc", q: "Dividends paid to stockholders are best described as:", opts: ["An expense on the income statement","A reduction of revenues","A distribution of earnings, not an expense","An increase in liabilities"], ans: 2 },
+              { type: "mc", q: "Which financial statement shows a company's financial position on a specific date?", opts: ["Income Statement","Retained Earnings Statement","Statement of Cash Flows","Balance Sheet"], ans: 3 },
+            ]
+          },
+          {
+            title: "Part B — Matching",
+            questions: [
+              {
+                type: "match",
+                instruction: "Match each term with its correct definition.",
+                pairs: [
+                  { term: "Assets",        def: "Resources owned by the business" },
+                  { term: "Liabilities",   def: "Amounts owed to creditors" },
+                  { term: "GAAP",          def: "Generally Accepted Accounting Principles" },
+                  { term: "Retained Earnings", def: "Cumulative earnings kept in the business after dividends" },
+                  { term: "Revenue",       def: "Increases in equity from delivering goods or services" },
+                ],
+                id: "m1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "ch2-mastery",
+        chapter: 2,
+        title: "Chapter 2 Mastery Test",
+        subtitle: "Analyzing Transactions — Official Exam",
+        time: 20 * 60,
+        pass: 70,
+        sections: [
+          {
+            title: "Part A — Multiple Choice (12 questions)",
+            questions: [
+              { type: "mc", q: "In a T account, the left side is called the:", opts: ["Credit side","Balance side","Debit side","Ledger side"], ans: 2 },
+              { type: "mc", q: "Which statement best describes the double-entry accounting system?", opts: ["Every transaction affects one account only","Debits must always be greater than credits","Every transaction affects at least two accounts and total debits must equal total credits","Only cash transactions are recorded"], ans: 2 },
+              { type: "mc", q: "Which account type normally has a debit balance?", opts: ["Liabilities","Common Stock","Revenues","Assets"], ans: 3 },
+              { type: "mc", q: "The journal is best described as:", opts: ["A list of all accounts in the ledger","The initial record in which the effects of a transaction are recorded","A summary of account balances","A report used only at year-end"], ans: 1 },
+              { type: "mc", q: "The process of transferring debits and credits from the journal to ledger accounts is called:", opts: ["Journalizing","Posting","Reconciling","Closing"], ans: 1 },
+              { type: "mc", q: "When a transaction is first entered in the journal, the Post. Ref. column is usually:", opts: ["Filled in with the ledger page number immediately","Left blank until posting","Used for the transaction amount","Used for the account title"], ans: 1 },
+              { type: "mc", q: "A trial balance is used primarily to:", opts: ["Prove that all transactions are correct","Verify that total debits equal total credits","Prepare the statement of cash flows only","Close revenue and expense accounts"], ans: 1 },
+              { type: "mc", q: "If the difference between Debit and Credit columns in a trial balance is divisible by 2, it may indicate:", opts: ["A transposition error","A slide error","A balance entered in the wrong column","An omitted journal entry explanation"], ans: 2 },
+              { type: "mc", q: "If the difference in trial balance totals is divisible by 9, the error may be a:", opts: ["Journal omission","Transposition or slide","Wrong account title","Missing date"], ans: 1 },
+              { type: "mc", q: "Which statement about the trial balance is TRUE?", opts: ["If it balances, the ledger is guaranteed to be error-free","It proves all account titles were used correctly","It only proves debits and credits are equal","It is prepared before any journal entries are made"], ans: 2 },
+              { type: "mc", q: "A correcting journal entry is prepared when:", opts: ["A transaction has not been analyzed yet","An error has already been journalized and posted","The trial balance totals match","A business wants to close temporary accounts"], ans: 1 },
+              { type: "mc", q: "In horizontal analysis, the earlier statement is used as the:", opts: ["Journal","Base for computing change","Debit column","Correcting entry"], ans: 1 },
+            ]
+          },
+          {
+            title: "Part B — Matching",
+            questions: [
+              {
+                type: "match",
+                instruction: "Match each term in Column A with the correct definition in Column B.",
+                pairs: [
+                  { term: "Account",            def: "An accounting form used to record increases and decreases in each financial statement item" },
+                  { term: "Chart of accounts",  def: "A list of the accounts in the ledger" },
+                  { term: "Debit",              def: "Amount entered on the left side of an account" },
+                  { term: "Credit",             def: "Amount entered on the right side of an account" },
+                  { term: "Journalizing",        def: "The process of recording a transaction in the journal" },
+                  { term: "Posting",            def: "The process of transferring debits and credits from journal entries to accounts" },
+                  { term: "Trial balance",      def: "A summary listing of the titles and balances of accounts in the ledger" },
+                  { term: "Horizontal analysis",def: "Financial analysis that compares an item in a current statement with the same item in prior statements" },
+                ],
+                id: "m2"
+              }
+            ]
+          },
+          {
+            title: "Part C — Journal Entries",
+            questions: [
+              {
+                type: "journal",
+                id: "j1",
+                q: "Q13 — On March 1, the owner invested $18,000 cash in the business in exchange for common stock.",
+                hint: "What came in? What was given in return?",
+                rows: [
+                  { label: "Debit entry",  acct: "Cash", dr: "18,000", cr: "" },
+                  { label: "Credit entry", acct: "Common Stock", dr: "", cr: "18,000" }
+                ]
+              },
+              {
+                type: "journal",
+                id: "j2",
+                q: "Q14 — On March 4, the business purchased supplies on account for $2,300.",
+                hint: "Supplies were received but not yet paid — a liability arises.",
+                rows: [
+                  { label: "Debit entry",  acct: "Supplies", dr: "2,300", cr: "" },
+                  { label: "Credit entry", acct: "Accounts Payable", dr: "", cr: "2,300" }
+                ]
+              },
+              {
+                type: "journal",
+                id: "j3",
+                q: "Q15 — On March 10, the business received $4,800 cash from customers for services provided.",
+                hint: "Cash came in; revenue was earned.",
+                rows: [
+                  { label: "Debit entry",  acct: "Cash", dr: "4,800", cr: "" },
+                  { label: "Credit entry", acct: "Fees Earned", dr: "", cr: "4,800" }
+                ]
+              },
+              {
+                type: "journal",
+                id: "j4",
+                q: "Q16 — On March 31, the business paid these expenses in cash: Wages $1,200 · Rent $600 · Utilities $250 · Misc $150. (Compound entry — total cash paid = $2,200)",
+                hint: "Debit each expense separately, then credit Cash for the total.",
+                rows: [
+                  { label: "Debit",  acct: "Wages Expense", dr: "1,200", cr: "" },
+                  { label: "Debit",  acct: "Rent Expense", dr: "600", cr: "" },
+                  { label: "Debit",  acct: "Utilities Expense", dr: "250", cr: "" },
+                  { label: "Debit",  acct: "Miscellaneous Expense", dr: "150", cr: "" },
+                  { label: "Credit", acct: "Cash", dr: "", cr: "2,200" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "ch1-2-combined",
+        chapter: 0,
+        title: "Chapters 1–2 Combined Review",
+        subtitle: "Cumulative exam covering both chapters",
+        time: 25 * 60,
+        pass: 70,
+        sections: [
+          {
+            title: "Part A — Mixed Multiple Choice",
+            questions: [
+              { type: "mc", q: "The accounting equation states:", opts: ["Assets = Revenues − Expenses","Assets = Liabilities + Stockholders\' Equity","Equity = Assets − Revenues","Revenue = Expenses + Profit"], ans: 1 },
+              { type: "mc", q: "Which of the following accounts has a normal CREDIT balance?", opts: ["Cash","Accounts Receivable","Wages Expense","Common Stock"], ans: 3 },
+              { type: "mc", q: "Which financial statement reports revenues and expenses?", opts: ["Balance Sheet","Income Statement","Statement of Cash Flows","Retained Earnings Statement"], ans: 1 },
+              { type: "mc", q: "When cash is received for services rendered, the correct entry is:", opts: ["Debit Fees Earned; Credit Cash","Debit Cash; Credit Fees Earned","Debit Accounts Receivable; Credit Cash","Debit Liabilities; Credit Revenue"], ans: 1 },
+              { type: "mc", q: "A business purchased equipment by signing a note payable. Which is TRUE?", opts: ["Assets decrease; Liabilities decrease","Assets increase; Stockholders\' Equity increases","Assets increase; Liabilities increase","No effect on the accounting equation"], ans: 2 },
+              { type: "mc", q: "The trial balance proves:", opts: ["All transactions were recorded correctly","Every account has the right title","Total debits equal total credits","The balance sheet balances"], ans: 2 },
+              { type: "mc", q: "Which is an example of a GAAP assumption?", opts: ["Matching principle","Historical cost principle","Business entity assumption","Revenue recognition principle"], ans: 2 },
+              { type: "mc", q: "Dividends are recorded as:", opts: ["An expense","A reduction of retained earnings","A liability","Revenue"], ans: 1 },
+              { type: "mc", q: "If a trial balance difference is divisible by 9, it likely indicates:", opts: ["A missing entry","A wrong column balance","A transposition or slide error","An omitted account"], ans: 2 },
+              { type: "mc", q: "The going concern assumption means:", opts: ["The business records only cash transactions","The business is assumed to continue operating","Assets equal liabilities","All financial data uses one currency"], ans: 1 },
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ─── CHAPTER DATA ────────────────────────────────────────────────────────
+    const CHAPTERS = [
+      { n:1, title:"Intro to Accounting & Business", url:"chapter1.html", live:true,  checklistTotal:12 },
+      { n:2, title:"Analyzing Transactions",         url:"chapter2.html", live:true,  checklistTotal:17 },
+      { n:3, title:"Adjusting the Accounts",         url:"#",             live:false, checklistTotal:0  },
+      { n:4, title:"Completing the Accounting Cycle",url:"#",             live:false, checklistTotal:0  },
+    ];
+
+    // ─── STATE ───────────────────────────────────────────────────────────────
+    let userData = {};       // loaded from Firestore
+    let activeTest = null;   // current test config
+    let testAnswers = {};    // { questionKey: value }
+    let testStartTime = null;
+    let timerInterval = null;
+    let testSubmitted = false;
+
+    // ─── FIRESTORE HELPERS ───────────────────────────────────────────────────
+    async function loadUserData(uid) {
+      try {
+        const snap = await getDoc(doc(db, "dashboard", uid));
+        userData = snap.exists() ? snap.data() : {};
+        // Also pull chapter progress
+        const p1 = await getDoc(doc(db, "progress",  uid));
+        const p2 = await getDoc(doc(db, "progress2", uid));
+        userData._ch1 = p1.exists() ? p1.data() : {};
+        userData._ch2 = p2.exists() ? p2.data() : {};
+        renderAll();
+        recordDailyVisit(uid);
+      } catch(e) { console.error(e); }
+    }
+
+    async function saveUserData(uid, patch) {
+      userData = { ...userData, ...patch };
+      await setDoc(doc(db, "dashboard", uid), { ...patch, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    async function recordDailyVisit(uid) {
+      const today = todayStr();
+      const visits = userData.visitDays || [];
+      if (!visits.includes(today)) {
+        const newVisits = [...visits, today].slice(-90); // keep 90 days
+        await saveUserData(uid, { visitDays: newVisits });
+      }
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().split("T")[0]; // YYYY-MM-DD
+    }
+
+    // ─── STREAK LOGIC ────────────────────────────────────────────────────────
+    function computeStreak(visitDays = []) {
+      const sorted = [...visitDays].sort();
+      const today = todayStr();
+      let current = 0, longest = 0, tmp = 0;
+
+      for (let i = 0; i < sorted.length; i++) {
+        if (i === 0) { tmp = 1; }
+        else {
+          const prev = new Date(sorted[i-1]);
+          const curr = new Date(sorted[i]);
+          const diff = (curr - prev) / (1000*60*60*24);
+          tmp = diff === 1 ? tmp + 1 : 1;
+        }
+        longest = Math.max(longest, tmp);
+      }
+      // Current streak: count back from today
+      let check = today;
+      while (visitDays.includes(check)) {
+        current++;
+        const d = new Date(check);
+        d.setDate(d.getDate() - 1);
+        check = d.toISOString().split("T")[0];
+      }
+      return { current, longest, total: visitDays.length };
+    }
+
+    // ─── RENDER ALL ──────────────────────────────────────────────────────────
+    function renderAll() {
+      renderStats();
+      renderStreak();
+      renderChapters();
+      renderTests();
+      renderActivity();
+    }
+
+    function renderStats() {
+      const visits = userData.visitDays || [];
+      const { current, longest } = computeStreak(visits);
+      const scores = userData.testScores || {};
+      const passed = Object.values(scores).filter(s => s.passed).length;
+
+      document.getElementById("statStreak").textContent = current;
+      document.getElementById("statStreakSub").textContent = current > 0
+        ? (current === 1 ? "Started today — keep it going!" : `${current} days in a row 🔥`)
+        : "Study today to start your streak";
+
+      // Chapter count
+      const liveWithProgress = CHAPTERS.filter(c => c.live && (
+        c.n === 1 ? (userData._ch1?.checklist?.some(Boolean)) :
+        c.n === 2 ? (userData._ch2?.checklist?.some(Boolean)) : false
+      )).length;
+      document.getElementById("statChapters").textContent = `${liveWithProgress}/2`;
+
+      // Best score
+      const allScores = Object.values(scores).map(s => s.pct).filter(n => !isNaN(n));
+      if (allScores.length) {
+        const best = Math.round(Math.max(...allScores));
+        document.getElementById("statAvg").textContent = best + "%";
+        document.getElementById("statAvgSub").textContent = `Across ${allScores.length} test${allScores.length>1?"s":""}`;
+      }
+
+      document.getElementById("statTests").textContent = passed;
+      document.getElementById("statTestsSub").textContent = passed > 0
+        ? `${passed} test${passed>1?"s":""} passed with ≥70%`
+        : "Pass a mastery test to earn credit";
+
+      if (currentUser) {
+        const name = (currentUser.displayName || "").split(" ")[0] || "Student";
+        const hr = new Date().getHours();
+        const greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+        document.getElementById("dashGreeting").textContent = `${greet}, ${name}`;
+        document.getElementById("dashSubtitle").textContent =
+          current > 1 ? `You're on a ${current}-day streak. Keep it up!`
+          : "Track your progress, keep your streak, and test your mastery.";
+      }
+    }
+
+    function renderStreak() {
+      const visits = userData.visitDays || [];
+      const { current, longest, total } = computeStreak(visits);
+      const today = todayStr();
+      const dotsEl = document.getElementById("streakDots");
+      dotsEl.innerHTML = "";
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const s = d.toISOString().split("T")[0];
+        const dot = document.createElement("div");
+        const isToday = s === today;
+        const active = visits.includes(s);
+        dot.className = "streak-dot" + (isToday ? " today" : active ? " active" : "");
+        dot.title = s + (active ? " ✓" : "");
+        dotsEl.appendChild(dot);
+      }
+
+      document.getElementById("currentStreak").textContent = current;
+      document.getElementById("longestStreak").textContent = longest;
+      document.getElementById("totalDays").textContent = total;
+    }
+
+    function renderChapters() {
+      const grid = document.getElementById("chapterGrid");
+      grid.innerHTML = "";
+      CHAPTERS.forEach(ch => {
+        const card = document.createElement(ch.live ? "a" : "div");
+        if (ch.live) card.href = ch.url;
+        card.className = "ch-card" + (ch.live ? " live" : "");
+
+        let pct = 0;
+        if (ch.n === 1 && userData._ch1?.checklist) {
+          pct = Math.round(userData._ch1.checklist.filter(Boolean).length / ch.checklistTotal * 100);
+        } else if (ch.n === 2 && userData._ch2?.checklist) {
+          pct = Math.round(userData._ch2.checklist.filter(Boolean).length / ch.checklistTotal * 100);
+        }
+
+        const scores = userData.testScores || {};
+        const testKey = ch.n === 1 ? "ch1-mastery" : ch.n === 2 ? "ch2-mastery" : null;
+        const score = testKey && scores[testKey];
+
+        card.innerHTML = `
+          <div class="ch-card-num">Chapter ${String(ch.n).padStart(2,"0")}</div>
+          <div class="ch-card-title">${ch.title}</div>
+          ${ch.live ? `
+            <div class="ch-prog-bar"><div class="ch-prog-fill green" style="width:${pct}%"></div></div>
+            <div class="ch-prog-meta">
+              <span class="ch-prog-pct">${pct}% checklist</span>
+              <span class="ch-badge live">Live</span>
+            </div>
+            ${score ? `<div class="ch-score-chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="#d4a843" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Best test: ${score.pct}% (${score.passed?"Pass":"Fail"})</div>` : ""}
+          ` : `
+            <div class="ch-prog-meta" style="margin-top:auto;">
+              <span class="ch-badge soon">Coming Soon</span>
+            </div>
+          `}`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTests() {
+      const grid = document.getElementById("testsGrid");
+      grid.innerHTML = "";
+      const scores = userData.testScores || {};
+
+      TESTS.forEach(test => {
+        const score = scores[test.id];
+        const card = document.createElement("div");
+        card.className = "test-card" + (score?.passed ? " completed" : "");
+
+        const mins = Math.floor(test.time / 60);
+        const qCount = test.sections.reduce((s, sec) => s + sec.questions.length, 0);
+
+        card.innerHTML = `
+          <div class="test-card-eyebrow">
+            <span>${test.chapter > 0 ? "Chapter " + test.chapter : "Chapters 1–2"}</span>
+            ${score ? `<span class="test-score-badge">${score.pct}% ${score.passed?"✓":""}</span>` : ""}
+          </div>
+          <div class="test-card-title">${test.title}</div>
+          <div class="test-card-meta">${test.subtitle}</div>
+          <div class="test-card-parts">
+            <span class="test-part">⏱ ${mins} min</span>
+            <span class="test-part">${qCount} questions</span>
+            <span class="test-part">Pass: ${test.pass}%</span>
+            ${test.sections.map(s => `<span class="test-part">${s.title.split("—")[0].trim()}</span>`).join("")}
+          </div>
+          <button class="test-start-btn" onclick="startTest('${test.id}')">${score ? "Retake Test" : "Start Test"}</button>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderActivity() {
+      const list = document.getElementById("activityList");
+      if (!currentUser) {
+        list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted2);font-size:13px;">Sign in to see your activity history.</div>`;
+        document.getElementById("activityCount").textContent = "";
+        return;
+      }
+
+      const visits = userData.visitDays || [];
+      const scores = userData.testScores || {};
+      const events = [];
+
+      // Build events from data
+      visits.slice(-10).reverse().forEach(day => {
+        events.push({ dot:"green", text:`<b>Studied</b> on ${day}`, time: day });
+      });
+      Object.entries(scores).forEach(([key, s]) => {
+        const t = TESTS.find(t => t.id === key);
+        if (t) events.push({ dot: s.passed ? "green" : "red", text:`<b>${t.title}</b> — ${s.pct}% ${s.passed?"Pass ✓":"(Keep trying)"}`, time: s.date || "—" });
+      });
+      if (userData._ch1?.checklist) {
+        const n = userData._ch1.checklist.filter(Boolean).length;
+        if (n > 0) events.push({ dot:"gold", text:`<b>Chapter 1</b> checklist: ${n}/17 items complete`, time:"progress" });
+      }
+      if (userData._ch2?.checklist) {
+        const n = userData._ch2.checklist.filter(Boolean).length;
+        if (n > 0) events.push({ dot:"purple", text:`<b>Chapter 2</b> checklist: ${n}/17 items complete`, time:"progress" });
+      }
+
+      if (events.length === 0) {
+        list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted2);font-size:13px;">No activity yet — start a chapter to begin tracking!</div>`;
+        document.getElementById("activityCount").textContent = "0 events";
+        return;
+      }
+
+      events.sort((a,b) => b.time.localeCompare(a.time)).slice(0,10);
+      document.getElementById("activityCount").textContent = `${events.length} recent event${events.length>1?"s":""}`;
+      list.innerHTML = events.slice(0,10).map(e => `
+        <div class="act-item">
+          <div class="act-dot ${e.dot}"></div>
+          <div class="act-text">${e.text}</div>
+          <div class="act-time">${e.time.length===10?e.time.slice(5):e.time}</div>
+        </div>`).join("");
+    }
+
+    // ─── MASTERY TEST ENGINE ─────────────────────────────────────────────────
+    window.startTest = function(testId) {
+      if (!currentUser) { openAuthModal(); return; }
+      activeTest = TESTS.find(t => t.id === testId);
+      if (!activeTest) return;
+      testAnswers = {};
+      testSubmitted = false;
+      testStartTime = Date.now();
+      renderTestModal();
+      document.getElementById("testOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+      startTimer();
+    };
+
+    window.cancelTest = function() {
+      clearInterval(timerInterval);
+      document.getElementById("testOverlay").classList.remove("open");
+      document.body.style.overflow = "";
+      activeTest = null;
+    };
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const endTime = testStartTime + activeTest.time * 1000;
+      timerInterval = setInterval(() => {
+        const rem = Math.max(0, Math.round((endTime - Date.now()) / 1000));
+        const mins = String(Math.floor(rem / 60)).padStart(2,"0");
+        const secs = String(rem % 60).padStart(2,"0");
+        const el = document.getElementById("tmTimer");
+        if (el) {
+          el.textContent = `⏱ ${mins}:${secs}`;
+          el.className = "tm-timer" + (rem < 120 ? " danger" : rem < 300 ? " warn" : "");
+        }
+        if (rem === 0) { clearInterval(timerInterval); submitTest(); }
+      }, 1000);
+    }
+
+    function renderTestModal() {
+      const modal = document.getElementById("testModal");
+      let html = `
+        <div class="tm-header">
+          <div class="tm-eyebrow">Mastery Test</div>
+          <h3>${activeTest.title}</h3>
+          <div class="tm-meta">
+            <span>${activeTest.subtitle}</span>
+            <span>Pass: ${activeTest.pass}%</span>
+          </div>
+          <div class="tm-progress-bar"><div class="tm-prog-fill" id="tmProgFill" style="width:0%"></div></div>
+        </div>
+        <div class="tm-body" id="tmBody">`;
+
+      let totalQ = 0;
+      activeTest.sections.forEach((sec, si) => {
+        html += `<div class="tm-section-head">${sec.title}</div>`;
+        sec.questions.forEach((q, qi) => {
+          const key = `${si}-${qi}`;
+          if (q.type === "mc") {
+            totalQ++;
+            html += `<div class="tm-q">
+              <div class="tm-q-num">Question ${totalQ}</div>
+              <div class="tm-q-text">${q.q}</div>
+              <div class="tm-mc-opts">
+                ${q.opts.map((o, oi) => {
+                  const letters = ["A","B","C","D"];
+                  return `<button class="tm-mc-opt" id="opt-${key}-${oi}" onclick="selectMC('${key}',${oi},${q.ans})">                    <span class="tm-letter">${letters[oi]}</span>${o}</button>`;
+                }).join("")}
+              </div>
+            </div>`;
+          } else if (q.type === "match") {
+            const shuffled = [...q.pairs].sort(() => Math.random()-.5);
+            html += `<div class="tm-q">
+              <div class="tm-q-text" style="margin-bottom:8px;">${q.instruction}</div>
+              <div class="match-grid">
+                ${q.pairs.map((p, pi) => `
+                  <div class="match-row">
+                    <div class="match-term">${p.term}</div>
+                    <div class="match-arrow">→</div>
+                    <select class="match-sel" id="match-${q.id}-${pi}" onchange="selectMatch('${q.id}',${pi},'${key}')">
+                      <option value="">— choose —</option>
+                      ${shuffled.map(s => `<option value="${s.def.replace(/"/g,'&quot;')}">${s.def.length>55?s.def.slice(0,55)+"…":s.def}</option>`).join("")}
+                    </select>
+                  </div>`).join("")}
+              </div>
+            </div>`;
+          } else if (q.type === "journal") {
+            html += `<div class="tm-q">
+              <div class="tm-q-text">${q.q}</div>
+              <div style="font-size:12px;color:var(--muted2);margin-bottom:10px;font-style:italic;">${q.hint}</div>
+              <div class="je-table-wrap">
+                <table class="je-table">
+                  <thead><tr><th>Entry</th><th>Account Title</th><th style="text-align:right;">Debit ($)</th><th style="text-align:right;">Credit ($)</th></tr></thead>
+                  <tbody>
+                    ${q.rows.map((r,ri) => `
+                      <tr>
+                        <td style="font-size:11px;color:var(--muted2);font-family:'DM Mono',monospace;">${r.label}</td>
+                        <td><input class="je-inp" id="je-${q.id}-${ri}-acct" placeholder="${r.acct}" style="${r.label.toLowerCase().includes('credit')||r.label.toLowerCase()==='credit'?'padding-left:24px;':''}" /></td>
+                        <td style="text-align:right;"><input class="je-inp" id="je-${q.id}-${ri}-dr" placeholder="${r.dr||''}" style="text-align:right;max-width:90px;" /></td>
+                        <td style="text-align:right;"><input class="je-inp" id="je-${q.id}-${ri}-cr" placeholder="${r.cr||''}" style="text-align:right;max-width:90px;" /></td>
+                      </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+          }
+        });
+      });
+
+      html += `</div>
+        <div class="tm-footer">
+          <button class="tm-cancel" onclick="cancelTest()">✕ Close</button>
+          <span class="tm-timer" id="tmTimer"></span>
+          <button class="tm-submit" id="tmSubmit" onclick="submitTest()">Submit Test</button>
+        </div>`;
+
+      modal.innerHTML = html;
+      updateTestProgress();
+    }
+
+    window.selectMC = function(key, chosen, correct) {
+      if (testSubmitted) return;
+      testAnswers[key] = chosen;
+      // highlight selection
+      const allOpts = document.querySelectorAll(`[id^="opt-${key}-"]`);
+      allOpts.forEach(el => el.classList.remove("selected"));
+      const sel = document.getElementById(`opt-${key}-${chosen}`);
+      if (sel) sel.classList.add("selected");
+      updateTestProgress();
+    };
+
+    window.selectMatch = function(matchId, rowIdx, key) {
+      if (!testAnswers[key]) testAnswers[key] = {};
+      const sel = document.getElementById(`match-${matchId}-${rowIdx}`);
+      if (sel) testAnswers[key][rowIdx] = sel.value;
+      updateTestProgress();
+    };
+
+    function updateTestProgress() {
+      let answered = Object.keys(testAnswers).length;
+      let total = 0;
+      activeTest.sections.forEach(sec => sec.questions.forEach(q => {
+        if (q.type !== "journal") total++;
+      }));
+      const pct = total > 0 ? Math.round(answered / total * 100) : 0;
+      const fill = document.getElementById("tmProgFill");
+      if (fill) fill.style.width = pct + "%";
+    }
+
+    window.submitTest = function() {
+      clearInterval(timerInterval);
+      testSubmitted = true;
+      let correct = 0, total = 0;
+
+      activeTest.sections.forEach((sec, si) => {
+        sec.questions.forEach((q, qi) => {
+          const key = `${si}-${qi}`;
+          if (q.type === "mc") {
+            total++;
+            const chosen = testAnswers[key];
+            const allOpts = document.querySelectorAll(`[id^="opt-${key}-"]`);
+            allOpts.forEach(el => el.classList.add("locked"));
+            if (chosen === q.ans) {
+              correct++;
+              const c = document.getElementById(`opt-${key}-${chosen}`);
+              if (c) { c.classList.remove("selected"); c.classList.add("correct"); }
+            } else {
+              if (chosen !== undefined) {
+                const w = document.getElementById(`opt-${key}-${chosen}`);
+                if (w) { w.classList.remove("selected"); w.classList.add("wrong"); }
+              }
+              const r = document.getElementById(`opt-${key}-${q.ans}`);
+              if (r) r.classList.add("reveal");
+            }
+          } else if (q.type === "match") {
+            q.pairs.forEach((p, pi) => {
+              total++;
+              const sel = document.getElementById(`match-${q.id}-${pi}`);
+              if (sel) {
+                sel.disabled = true;
+                if (sel.value === p.def) { correct++; sel.classList.add("correct"); }
+                else { sel.classList.add("wrong"); }
+              }
+            });
+          } else if (q.type === "journal") {
+            // Journal: check each field (account name + amounts), partial credit
+            q.rows.forEach((r, ri) => {
+              const acctEl = document.getElementById(`je-${q.id}-${ri}-acct`);
+              const drEl   = document.getElementById(`je-${q.id}-${ri}-dr`);
+              const crEl   = document.getElementById(`je-${q.id}-${ri}-cr`);
+              if (!acctEl) return;
+              total++;
+              const acctOk = normalize(acctEl.value) === normalize(r.acct);
+              const drOk   = normAmt(drEl?.value) === normAmt(r.dr);
+              const crOk   = normAmt(crEl?.value) === normAmt(r.cr);
+              const rowOk  = acctOk && drOk && crOk;
+              if (rowOk) {
+                correct++;
+                [acctEl, drEl, crEl].forEach(el => { if(el) el.classList.add("correct"); });
+              } else {
+                [acctEl, drEl, crEl].forEach(el => { if(el) el.classList.add("wrong"); });
+                // Show correct values as placeholders
+                if (acctEl) acctEl.placeholder = "✓ " + r.acct;
+                if (drEl)   drEl.placeholder   = r.dr ? "✓ " + r.dr : "";
+                if (crEl)   crEl.placeholder   = r.cr ? "✓ " + r.cr : "";
+              }
+              [acctEl, drEl, crEl].forEach(el => { if(el) el.disabled = true; });
+            });
+          }
+        });
+      });
+
+      const elapsed = Math.round((Date.now() - testStartTime) / 1000);
+      const pct = Math.round(correct / total * 100);
+      const passed = pct >= activeTest.pass;
+
+      // Save score
+      if (currentUser) {
+        const scores = userData.testScores || {};
+        const prevBest = scores[activeTest.id]?.pct || 0;
+        if (pct > prevBest) {
+          scores[activeTest.id] = { pct, passed, correct, total, date: todayStr() };
+          saveUserData(currentUser.uid, { testScores: scores });
+        }
+        recordDailyVisit(currentUser.uid);
+      }
+
+      if (passed) launchConfetti();
+      showResults(correct, total, pct, passed, elapsed);
+    };
+
+    function normalize(s = "") {
+      return s.toLowerCase().replace(/[^a-z0-9]/g,"").trim();
+    }
+    function normAmt(s = "") {
+      return s.replace(/[$,\s]/g, "").trim();
+    }
+
+    function showResults(correct, total, pct, passed, elapsed) {
+      const mins = String(Math.floor(elapsed/60)).padStart(2,"0");
+      const secs = String(elapsed%60).padStart(2,"0");
+      const modal = document.getElementById("testModal");
+
+      modal.innerHTML = `
+        <div class="tm-result">
+          <div class="tm-result-ring ${passed?"pass":"fail"}">${pct}%</div>
+          <h3>${passed ? "Test Passed! 🎉" : "Keep Studying"}</h3>
+          <p>${passed
+            ? "Great work — you've demonstrated mastery of this material. Your score has been saved."
+            : `You scored ${pct}% — the pass mark is ${activeTest.pass}%. Review the highlighted answers and try again.`}</p>
+          <div class="tm-breakdown">
+            <div class="tm-bd-item"><div class="tm-bd-val" style="color:var(--green)">${correct}</div><div class="tm-bd-label">Correct</div></div>
+            <div class="tm-bd-item"><div class="tm-bd-val" style="color:var(--red)">${total-correct}</div><div class="tm-bd-label">Wrong</div></div>
+            <div class="tm-bd-item"><div class="tm-bd-val">${mins}:${secs}</div><div class="tm-bd-label">Time taken</div></div>
+          </div>
+          <div class="tm-result-btns">
+            <button class="tm-retry-btn" onclick="startTest('${activeTest.id}')">Retake Test</button>
+            <button class="tm-done-btn" onclick="cancelTest();renderAll()">Close</button>
+          </div>
+        </div>`;
+    }
+
+    // ─── CONFETTI ────────────────────────────────────────────────────────────
+    function launchConfetti() {
+      const colors = ["#2dba7e","#d4a843","#a78bfa","#4f9cf9","#fb923c"];
+      for (let i = 0; i < 60; i++) {
+        setTimeout(() => {
+          const el = document.createElement("div");
+          el.className = "conf-piece";
+          el.style.cssText = `left:${Math.random()*100}%;top:${-10 + Math.random()*-30}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${0.8+Math.random()*1.4}s;animation-delay:${Math.random()*0.5}s`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3000);
+        }, i * 25);
+      }
+    }
+
+    // ─── AUTH ────────────────────────────────────────────────────────────────
+    window.openAuthModal  = () => { document.getElementById("authModal").classList.add("open"); document.body.style.overflow="hidden"; };
+    window.closeAuthModal = () => { document.getElementById("authModal").classList.remove("open"); document.body.style.overflow=""; };
+    window.toggleProfileDropdown = () => { document.getElementById("profileDropdown")?.classList.toggle("open"); };
+
+    window.signInWithGoogle = async function() {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        closeAuthModal();
+      } catch(e) { showToast("Sign-in failed"); console.error(e); }
+    };
+    window.signOutUser = async function() {
+      await signOut(auth);
+      currentUser = null;
+      userData = {};
+      document.getElementById("navAuth").innerHTML = `<button class="nav-btn green" onclick="openAuthModal()">Log In</button>`;
+      renderAll();
+      showToast("Signed out");
+    };
+
+    onAuthStateChanged(auth, async user => {
+      currentUser = user;
+      if (user) {
+        document.getElementById("signinPrompt").style.display = "none";
+        renderNavUser(user);
+        await loadUserData(user.uid);
+      } else {
+        document.getElementById("signinPrompt").style.display = "block";
+        renderAll();
+      }
+    });
+
+    function renderNavUser(user) {
+      const initial = (user.displayName || user.email || "?")[0].toUpperCase();
+      const avatar = user.photoURL
+        ? `<img src="${user.photoURL}" class="user-avatar" referrerpolicy="no-referrer" alt=""/>`
+        : `<div class="user-avatar-ph">${initial}</div>`;
+      document.getElementById("navAuth").innerHTML = `
+        <div class="nav-auth-wrap">
+          <button class="user-btn" onclick="toggleProfileDropdown()">
+            ${avatar}
+            <span>${(user.displayName||"").split(" ")[0]||"Student"}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="profile-dd" id="profileDropdown">
+            <div class="pd-head">
+              <div class="pd-name">${user.displayName||"Student"}</div>
+              <div class="pd-email">${user.email}</div>
+            </div>
+            <button class="dd-item" onclick="window.location.href='index.html'">← Portal Home</button>
+            <button class="dd-item danger" onclick="signOutUser()">Sign Out</button>
+          </div>
+        </div>`;
+    }
+
+    // ─── CLOSE DROPDOWN ON OUTSIDE CLICK ─────────────────────────────────────
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".nav-auth-wrap")) {
+        document.getElementById("profileDropdown")?.classList.remove("open");
+      }
+    });
+
+    // ─── TOAST ───────────────────────────────────────────────────────────────
+    let _tt;
+    window.showToast = function(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(_tt);
+      _tt = setTimeout(() => t.classList.remove("show"), 2200);
+    };
+
+    // ─── CURSOR TRAIL ─────────────────────────────────────────────────────────
+    (function(){
+      const canvas = document.getElementById("cursorCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+      window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+      const TRAIL_LEN = 22, trail = [];
+      let mouse = {x:-200,y:-200}, leader = {x:-200,y:-200};
+      window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      function draw() {
+        leader.x += (mouse.x - leader.x) * .18;
+        leader.y += (mouse.y - leader.y) * .18;
+        trail.unshift({x:leader.x, y:leader.y});
+        if (trail.length > TRAIL_LEN) trail.pop();
+        ctx.clearRect(0,0,w,h);
+        trail.forEach((pt,i) => {
+          const p = i/TRAIL_LEN, r = (1-p)*4.5, a = (1-p)*.45*(1-p);
+          ctx.beginPath(); ctx.arc(pt.x,pt.y,Math.max(.1,r),0,Math.PI*2);
+          ctx.fillStyle = `rgba(45,186,126,${a})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Init render for non-auth state
+    renderAll();
+
+  </script>
+</body>
+</html>

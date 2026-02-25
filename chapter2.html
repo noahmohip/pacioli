@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Chapter 2 — Analyzing Transactions | Pacioli</title>
+  <title>Chapter 2 — Analyzing Transactions | Accounting By Noah</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2333;--surface3:#222d3e;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.13);--text:#e8edf3;--muted:#b8c4d4;--muted2:#8b96a8;--gold:#d4a843;--gold-dim:rgba(212,168,67,.12);--green:#2dba7e;--green-dim:rgba(45,186,126,.11);--green-bright:rgba(45,186,126,.25);--red:#f06060;--red-dim:rgba(240,96,96,.1);--blue:#4f9cf9;--radius:14px;--radius-sm:9px;}
@@ -413,31 +413,44 @@
     .fc-progress{height:3px;background:var(--surface3);border-radius:2px;margin-bottom:14px;overflow:hidden;}
     .fc-progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width .35s ease;}
 
+  
+    /* ===== CHAPTER SUMMARY CARDS ===== */
+    .summary-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:28px;}
+    .summary-item{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px 22px 20px;transition:border-color .18s,transform .18s,box-shadow .18s;cursor:default;}
+    .summary-item:hover{border-color:rgba(45,186,126,.3);transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.25);}
+    .summary-num{font-family:"DM Mono",monospace;font-size:10px;font-weight:500;color:var(--green);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:10px;opacity:.8;}
+    .summary-text{font-size:14px;line-height:1.75;color:var(--muted);}
+    .summary-text b{color:var(--text);font-weight:600;}
+
   </style>
 </head>
 <body>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
-      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc }
-      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // ─── Replace with your Firebase project config ────────────────
     const cfg = {
-      apiKey:"AIzaSyBM40MZMEiO_1M0_GWkY8YbkNYgM2L1FbY",
-      authDomain:"accounting-by-noah.firebaseapp.com",
-      projectId:"accounting-by-noah",
-      storageBucket:"accounting-by-noah.appspot.com",
-      messagingSenderId:"236792208295",
-      appId:"1:236792208295:web:6b3e8a9f2c1d5e7f8a9b0c"
+      apiKey:            "AIzaSyAPWmZttt-N29lZceK2dJEVqfU80YbqBXY",
+      authDomain:        "accounting-by-noah.firebaseapp.com",
+      projectId:         "accounting-by-noah",
+      storageBucket:     "accounting-by-noah.firebasestorage.app",
+      messagingSenderId: "855215961646",
+      appId:             "1:855215961646:web:9eda0eb4fae7b8710a51bf"
     };
+    // ──────────────────────────────────────────────────────────────
     let app,auth,db,ok=true;
     try{app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);}catch(e){ok=false;console.warn(e);}
 
     async function saveP(data){
       if(!auth?.currentUser||!db)return;
-      try{await setDoc(doc(db,"progress2",auth.currentUser.uid),data,{merge:true});}catch(e){console.warn(e);}
+      try{
+        await setDoc(doc(db,"progress2",auth.currentUser.uid),{...data, lastActive:serverTimestamp()},{merge:true});
+      }catch(e){console.warn(e);}
     }
     async function loadP(uid){
       if(!db)return;
@@ -516,8 +529,8 @@
   <!-- NAV -->
   <nav>
     <a href="index.html" class="nav-brand">
-      <div class="nav-logo"><img src="Screenshot 2026-02-25 9.20.40 AM.png" alt="logo"></div>
-      <div class="nav-brand-text">Pacioli<small>Learning Portal</small></div>
+      <div class="nav-logo"><img src="logo-accounting-by-noah.png" alt="logo"></div>
+      <div class="nav-brand-text">Accounting By Noah<small>Learning Portal</small></div>
     </a>
     <div class="nav-spacer"></div>
     <div class="nav-pill">
@@ -541,6 +554,7 @@
     </div>
     <button class="nav-btn" onclick="toggleStudyMode()">Study Mode</button>
     <button class="nav-btn green" onclick="openMasteryModal()">Mastery Check</button>
+    <a href="dashboard.html" class="nav-btn" style="font-size:12px;gap:6px;display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
     <div id="navAuth">
       <button class="nav-btn green" onclick="openAuthModal()" style="display:flex;align-items:center;gap:7px;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Log In
@@ -587,7 +601,7 @@
   <!-- CHAPTER SELECT MODAL -->
   <div class="ch-modal-overlay" id="chapterModal" onclick="if(event.target===this)closeChapterModal()">
     <div class="ch-modal">
-      <div class="modal-eyebrow">Pacioli</div>
+      <div class="modal-eyebrow">Accounting By Noah</div>
       <h3>Jump to a Chapter</h3>
       <p class="modal-sub">Chapters 1 &amp; 2 are fully built. More coming soon.</p>
       <div class="modal-ch-list" id="modalChapterList"></div>
@@ -1109,6 +1123,58 @@
             <button class="chk-btn" onclick="checkHA()">Check Answers</button>
             <button class="je-reset" onclick="resetHA()">Reset</button>
             <span class="score-track" id="haResult"></span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== CHAPTER SUMMARY ===== -->
+      <section class="section" id="summary">
+        <div class="section-title-row">
+          <span class="obj-badge">Summary</span>
+          <h2>Chapter Summary</h2>
+        </div>
+        <p class="section-intro">Every transaction flows through the same cycle: analyze → journalize → post → trial balance. Debits and credits are just rules for recording direction — master them and the rest follows.</p>
+        <div class="summary-list">
+          <div class="summary-item">
+            <span class="summary-num">01 &mdash; Accounts &amp; the Ledger</span>
+            <div class="summary-text">An <b>account</b> records every increase and decrease in one financial item. The <b>T-account</b> simplifies this: left side = debit, right side = credit. The complete set of all accounts is the <b>ledger</b>.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">02 &mdash; Chart of Accounts</span>
+            <div class="summary-text">Accounts are numbered and grouped: <b>1 = Assets, 2 = Liabilities, 3 = Equity, 4 = Revenues, 5 = Expenses.</b> The chart is the business's master list — every entry must reference it.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">03 &mdash; Debit &amp; Credit Rules</span>
+            <div class="summary-text"><b>Assets and Expenses increase with debits.</b> <b>Liabilities, Equity, and Revenues increase with credits.</b> Every transaction must have equal debits and credits — this is the double-entry system.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">04 &mdash; Normal Balances</span>
+            <div class="summary-text">The <b>normal balance</b> is the side where an account's increases are recorded. Assets/Expenses have debit normal balances; Liabilities/Equity/Revenues have credit normal balances. An unusual balance signals a likely error.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">05 &mdash; Analyzing Transactions</span>
+            <div class="summary-text">Use the <b>4-step method</b>: (1) identify the accounts, (2) determine increase/decrease, (3) apply debit/credit rules, (4) verify debits = credits. Every transaction — no exceptions.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">06 &mdash; Journalizing</span>
+            <div class="summary-text">The <b>journal</b> is the book of original entry. Each entry: date first, debit account/amount on its own line, then credit account (indented) with amount, then a brief explanation. Post. Ref. stays blank until posted.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">07 &mdash; Posting to the Ledger</span>
+            <div class="summary-text"><b>Posting</b> transfers each journal entry into the ledger account. Four steps: enter the date, enter the amount, write the journal page in the account's Post. Ref., then write the account number back in the journal.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">08 &mdash; Trial Balance</span>
+            <div class="summary-text">The <b>unadjusted trial balance</b> lists every account balance before adjustments. If total debits ≠ total credits, there's a posting or math error. <b>Equal totals do not guarantee zero errors</b> — wrong accounts can still balance.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">09 &mdash; Error Detection</span>
+            <div class="summary-text">If the difference is divisible by <b>2</b>, a balance was placed in the wrong column. Divisible by <b>9</b> means a transposition or slide. Divisible by <b>10</b> is usually an addition error. Use <b>correcting journal entries</b> to fix posted mistakes.</div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-num">10 &mdash; Horizontal Analysis</span>
+            <div class="summary-text"><b>Horizontal analysis</b> compares current-period figures to a prior period. Dollar change = Current − Prior. Percent change = Dollar change ÷ Prior × 100. Use the <b>earlier period as the base</b> — always.</div>
           </div>
         </div>
       </section>

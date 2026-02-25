@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pacioli — Learning Portal</title>
+  <title>Accounting By Noah — Learning Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -439,23 +439,31 @@
     };
 
     async function loadProgress(uid) {
+      // Chapter 1 progress
       try {
-        const snap = await getDoc(doc(db, 'progress', uid));
-        if (!snap.exists()) return;
-        const data = snap.data();
-
-        // Show chapter 1 progress on card
-        if (data.checklist) {
-          const pct = Math.round((data.checklist.filter(Boolean).length / data.checklist.length) * 100);
-          const badge = document.getElementById('ch1ProgressBadge');
-          if (badge) { badge.textContent = pct + '% complete'; badge.style.display = 'block'; }
-          updateDropdownBar(pct);
+        const snap1 = await getDoc(doc(db, 'progress', uid));
+        if (snap1.exists()) {
+          const data = snap1.data();
+          if (data.checklist) {
+            const pct = Math.round((data.checklist.filter(Boolean).length / data.checklist.length) * 100);
+            const badge = document.getElementById('ch1ProgressBadge');
+            if (badge) { badge.textContent = pct + '% complete'; badge.style.display = 'block'; }
+            updateDropdownBar(pct);
+          }
         }
-        if (data.recapScore !== undefined) {
-          const score = document.getElementById('ch1ScoreBadge');
-          if (score) { score.textContent = 'Recap quiz: ' + data.recapScore + '/10'; score.style.display = 'block'; }
+      } catch(e) { console.warn('ch1 progress load:', e); }
+      // Chapter 2 progress
+      try {
+        const snap2 = await getDoc(doc(db, 'progress2', uid));
+        if (snap2.exists()) {
+          const data2 = snap2.data();
+          if (data2.checklist) {
+            const pct2 = Math.round((data2.checklist.filter(Boolean).length / data2.checklist.length) * 100);
+            const badge2 = document.getElementById('ch2ProgressBadge');
+            if (badge2) { badge2.textContent = pct2 + '% complete'; badge2.style.display = 'block'; }
+          }
         }
-      } catch(e) { console.error(e); }
+      } catch(e) { console.warn('ch2 progress load:', e); }
     }
 
     function updateDropdownBar(pct) {
@@ -511,13 +519,13 @@
   <!-- NAV -->
   <nav>
     <a href="index.html" class="nav-brand">
-      <div class="nav-logo"><img src="Screenshot 2026-02-25 9.20.40 AM.png" alt="Pacioli"></div>
-      <div class="nav-brand-text">Pacioli<small>Learning Portal</small></div>
+      <div class="nav-logo"><img src="logo-accounting-by-noah.png" alt="Accounting By Noah"></div>
+      <div class="nav-brand-text">Accounting By Noah<small>Learning Portal</small></div>
     </a>
     <div class="nav-spacer"></div>
     <a href="#chapters" class="nav-link">Chapters</a>
     <a href="#features" class="nav-link">Features</a>
-    <a href="chapter1.html" class="nav-btn" style="font-size:12px;">Ch 1</a><a href="chapter2.html" class="nav-btn green" style="font-size:12px;">Ch 2</a>
+    <a href="dashboard.html" class="nav-btn" style="font-size:12px;gap:6px;display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a><a href="chapter1.html" class="nav-btn" style="font-size:12px;">Ch 1</a><a href="chapter2.html" class="nav-btn green" style="font-size:12px;">Ch 2</a>
     <div id="navAuthWrap">
       <!-- Populated by Firebase auth state -->
       <button class="nav-btn green" onclick="openAuthModal()" style="display:flex;align-items:center;gap:7px;">
@@ -665,7 +673,7 @@
   </div>
 
   <!-- FOOTER -->
-  <footer>Pacioli &nbsp;·&nbsp; 14 Chapters &nbsp;·&nbsp; Built for learning</footer>
+  <footer>Accounting By Noah &nbsp;·&nbsp; 14 Chapters &nbsp;·&nbsp; Built for learning</footer>
 
   <script>
     // ── Chapter grid ─────────────────────────────────────────────
