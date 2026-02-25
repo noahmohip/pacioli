@@ -46,10 +46,10 @@
       height: 64px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 0 32px;
-      background: rgba(13,17,23,.9);
-      backdrop-filter: blur(16px);
+      gap: 10px;
+      padding: 0 28px;
+      background: rgba(13,17,23,.95);
+      backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -59,10 +59,11 @@
       gap: 10px;
       text-decoration: none;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .nav-logo {
-      width: 38px; height: 38px;
+      width: 36px; height: 36px;
       border-radius: 9px;
       display: grid;
       place-items: center;
@@ -70,13 +71,9 @@
       flex-shrink: 0;
       background: rgba(255,255,255,.03);
       border: 1px solid var(--border);
-      box-shadow: 0 0 14px rgba(45,186,126,.16);
+      box-shadow: 0 0 14px rgba(45,186,126,.18);
     }
-    .nav-logo img {
-      width: 100%; height: 100%;
-      object-fit: contain;
-      display: block;
-    }
+    .nav-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .nav-brand-text {
       font-family: 'Playfair Display', serif;
@@ -84,7 +81,6 @@
       font-weight: 700;
       line-height: 1.2;
     }
-
     .nav-brand-text small {
       display: block;
       font-family: 'DM Sans', sans-serif;
@@ -97,67 +93,48 @@
 
     .nav-spacer { flex: 1; }
 
-    .nav-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--muted);
+    .nav-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
     }
-
-    .nav-pill select {
-      border: none;
-      background: transparent;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-      cursor: pointer;
-      max-width: 260px;
-    }
-
-    .nav-pill select option { background: #1c2333; color: var(--text); }
 
     .nav-btn {
-      padding: 8px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface2);
-      color: var(--text);
+      color: var(--muted);
       font-family: 'DM Sans', sans-serif;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
-      transition: border-color .15s, background .15s;
+      transition: border-color .15s, background .15s, color .15s;
       white-space: nowrap;
+      text-decoration: none;
     }
-
-    .nav-btn:hover { border-color: var(--border2); background: var(--surface3); }
+    .nav-btn:hover { border-color: var(--border2); background: var(--surface3); color: var(--text); }
 
     .nav-btn.green {
       background: var(--green);
       color: #071a10;
       border-color: transparent;
+      font-weight: 700;
     }
+    .nav-btn.green:hover { opacity: .88; color: #071a10; }
 
-    .nav-btn.green:hover { opacity: .85; }
+    .nav-btn svg { flex-shrink: 0; }
 
     /* ===== LAYOUT ===== */
     .wrap {
       display: grid;
-      grid-template-columns: 280px 1fr;
-      max-width: 1400px;
-      margin: 0 auto;
-      gap: 24px;
-      padding: 24px 24px 80px;
-      align-items: start;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 64px);
     }
-
     @media (max-width: 920px) {
       .wrap { grid-template-columns: 1fr; }
       .sidebar { display: none; }
@@ -165,242 +142,203 @@
 
     /* ===== SIDEBAR ===== */
     .sidebar {
-      position: sticky;
-      top: 88px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
+      border-right: 1px solid var(--border);
+      padding: 28px 20px;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
     }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
 
-    .sidebar-head {
-      padding: 20px 18px 16px;
-      background: var(--surface2);
+    .sb-head {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
-
-    .sidebar-label {
+    .sb-label {
       font-family: 'DM Mono', monospace;
       font-size: 10px;
       font-weight: 500;
+      color: var(--muted2);
       letter-spacing: .1em;
       text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
-
-    .sidebar-title {
+    .sb-title {
       font-family: 'Playfair Display', serif;
       font-size: 16px;
       font-weight: 700;
       line-height: 1.3;
+      margin-bottom: 4px;
     }
+    .sb-sub { font-size: 12px; color: var(--muted2); line-height: 1.5; }
 
-    .sidebar-sub {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .ch-list { padding: 12px; display: grid; gap: 6px; }
+    .ch-list { display: flex; flex-direction: column; gap: 4px; }
 
     .ch-btn {
-      width: 100%;
-      text-align: left;
-      border: 1px solid transparent;
-      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       padding: 10px 12px;
       border-radius: 9px;
+      border: 1px solid transparent;
+      background: none;
       cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      text-align: left;
+      width: 100%;
       transition: background .15s, border-color .15s;
       color: var(--text);
     }
-
     .ch-btn:hover { background: var(--surface2); border-color: var(--border); }
     .ch-btn.active { background: var(--green-dim); border-color: var(--green-bright); }
 
     .ch-num {
-      width: 30px; height: 30px;
-      border-radius: 8px;
-      background: var(--surface2);
-      display: grid;
-      place-items: center;
       font-family: 'DM Mono', monospace;
       font-size: 12px;
       font-weight: 500;
-      color: var(--muted);
+      color: var(--muted2);
       flex-shrink: 0;
+      width: 22px;
     }
-
-    .ch-btn.active .ch-num {
-      background: var(--green-dim);
-      color: var(--green);
-    }
+    .ch-btn.active .ch-num { color: var(--green); }
 
     .ch-text b {
-      font-size: 13px;
+      display: block;
+      font-size: 12px;
       font-weight: 600;
-      line-height: 1.35;
-      display: block;
-    }
-
-    .ch-text span {
-      font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
-      display: block;
+      line-height: 1.3;
+      margin-bottom: 2px;
     }
-
+    .ch-text span {
+      font-size: 10px;
+      color: var(--muted2);
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
     .ch-btn.active .ch-text b { color: var(--text); }
 
     /* ===== MAIN CONTENT ===== */
-    .content {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-    }
+    .content { /* edge-to-edge, no box */ }
 
     /* HERO BAND */
     .ch-hero {
-      padding: 48px 40px 38px;
-      background:
-        radial-gradient(700px 280px at 0% 50%, rgba(45,186,126,.09), transparent),
-        radial-gradient(600px 260px at 100% 50%, rgba(212,168,67,.07), transparent),
-        var(--surface2);
-      border-bottom: 1px solid var(--border);
       position: relative;
+      padding: 80px 60px 72px;
+      background: linear-gradient(160deg, #0d1117 0%, #131b28 60%, #0e1920 100%);
+      border-bottom: 1px solid var(--border);
       overflow: hidden;
     }
-
-    .ch-hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-      background-size: 48px 48px;
-    }
-
-    .ch-hero-inner { position: relative; z-index: 1; }
+    @media (max-width: 768px) { .ch-hero { padding: 48px 28px 52px; } }
+    .ch-hero canvas { position: absolute; inset: 0; pointer-events: none; }
+    .ch-hero-inner { position: relative; z-index: 2; max-width: 780px; }
 
     .ch-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-block;
       font-family: 'DM Mono', monospace;
       font-size: 10px;
       font-weight: 500;
-      letter-spacing: .1em;
+      letter-spacing: .14em;
       text-transform: uppercase;
       color: var(--green);
       background: var(--green-dim);
-      border: 1px solid rgba(45,186,126,.2);
-      padding: 5px 12px;
-      border-radius: 999px;
+      border: 1px solid var(--green-bright);
+      border-radius: 6px;
+      padding: 4px 10px;
       margin-bottom: 20px;
-    }
-
-    .ch-tag::before {
-      content: '';
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--green);
     }
 
     .ch-hero h1 {
       font-family: 'Playfair Display', serif;
-      font-size: clamp(28px, 4vw, 40px);
+      font-size: clamp(28px, 4.5vw, 44px);
       font-weight: 900;
-      letter-spacing: -.02em;
       line-height: 1.15;
+      letter-spacing: -.02em;
+      margin-bottom: 18px;
     }
 
     .ch-hero p {
-      margin-top: 16px;
+      font-size: 16px;
       color: var(--muted);
-      font-size: 15px;
-      line-height: 1.75;
-      max-width: 760px;
+      line-height: 1.8;
+      margin-bottom: 36px;
+      max-width: 620px;
     }
 
-    .ch-hero-actions {
-      margin-top: 28px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    /* keep old ch-hero-actions as alias */
+    .ch-hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 0; }
 
     .jump-btn {
-      padding: 9px 18px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
       font-family: 'DM Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color .15s, background .15s;
+      font-size: 14px;
+      font-weight: 700;
       text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      transition: background .15s, border-color .15s;
+      cursor: pointer;
     }
-
-    .jump-btn:hover { border-color: var(--border2); background: var(--surface3); }
-
-    .jump-btn.primary {
-      background: var(--green);
-      color: #071a10;
-      border-color: transparent;
-    }
-
-    .jump-btn.primary:hover { opacity: .85; }
+    .jump-btn.primary { background: var(--green); border-color: var(--green); color: #071a10; }
+    .jump-btn.primary:hover { opacity: .88; }
+    .jump-btn:not(.primary):hover { border-color: var(--border2); background: var(--surface3); }
 
     /* ===== SECTIONS ===== */
     .section {
-      padding: 36px 40px;
-      border-top: 1px solid var(--border);
+      padding: 52px 60px;
+      border-bottom: 1px solid var(--border);
     }
+    @media (max-width: 768px) { .section { padding: 36px 24px; } }
 
     .section-title-row {
       display: flex;
       align-items: baseline;
       gap: 14px;
-      margin-bottom: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .obj-badge {
       font-family: 'DM Mono', monospace;
       font-size: 10px;
       font-weight: 500;
-      color: var(--gold);
       letter-spacing: .1em;
       text-transform: uppercase;
-      white-space: nowrap;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(212,168,67,.18);
+      border-radius: 6px;
+      padding: 3px 9px;
+      flex-shrink: 0;
     }
 
     .section h2 {
       font-family: 'Playfair Display', serif;
-      font-size: 26px;
+      font-size: clamp(22px, 3vw, 30px);
       font-weight: 900;
       letter-spacing: -.01em;
-      line-height: 1.2;
     }
 
-    .section-intro {
-      color: var(--muted);
+    /* Both class names work */
+    .section-intro, .sec-intro {
       font-size: 15px;
-      line-height: 1.75;
-      max-width: 820px;
-      margin-top: 10px;
-      margin-bottom: 28px;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      max-width: 720px;
     }
 
-    /* ===== PROSE DEFINITIONS (replaces box-heavy terms) ===== */
+/* ===== PROSE DEFINITIONS (replaces box-heavy terms) ===== */
     .terms { display: grid; gap: 0; }
 
     .term {
@@ -987,7 +925,7 @@
     /* ===== RECAP QUIZ ===== */
     .recap-quiz {
       border-top: 1px solid var(--border);
-      padding: 48px 40px;
+      padding: 48px 60px;
       background: rgba(212,168,67,.025);
     }
 
@@ -1447,9 +1385,8 @@
     /* ===== OVERVIEW SECTION — distinct from content sections ===== */
     #obj0 {
       background: linear-gradient(135deg, rgba(45,186,126,.06) 0%, rgba(212,168,67,.04) 100%);
-      border-top: none;
       border-bottom: 2px solid rgba(45,186,126,.15);
-      padding: 40px 40px 36px;
+      padding: 52px 60px 48px;
     }
 
     #obj0 .section-title-row .obj-badge {
@@ -1592,7 +1529,7 @@
     .modal-close:hover { border-color: var(--border2); color: var(--text); }
     .next-chapter-bar {
       border-top: 1px solid var(--border);
-      padding: 32px 40px;
+      padding: 32px 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1666,7 +1603,7 @@
     /* ===== FOOTER ===== */
     .ch-footer {
       border-top: 1px solid var(--border);
-      padding: 20px 40px;
+      padding: 20px 60px;
       font-family: 'DM Mono', monospace;
       font-size: 11px;
       color: var(--muted2);
@@ -2067,7 +2004,7 @@
       border-left: 3px solid var(--gold);
       border-radius: 10px;
       padding: 14px 18px;
-      margin: 16px 40px;
+      margin: 16px 60px;
       font-size: 13px;
       color: var(--muted);
       line-height: 1.6;
@@ -2436,34 +2373,21 @@
   <nav>
     <a href="index.html" class="nav-brand">
       <div class="nav-logo"><img src="logo-pacioli.png" alt="Pacioli"></div>
-      <div class="nav-brand-text">
-        Pacioli
-        <small>Learning Portal</small>
-      </div>
+      <div class="nav-brand-text">Pacioli<small>Learning Portal</small></div>
     </a>
     <div class="nav-spacer"></div>
-    <div class="nav-pill">
-      <span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:.06em;flex-shrink:0;">CH</span>
-      <select id="chapterSelect" onchange="selectChapterFromDropdown()">
-        <option value="1" selected>01 — Intro to Accounting & Business</option>
-        <option value="2">02 — Analyzing Transactions</option>
-        <option value="3">03 — Coming Soon</option>
-        <option value="4">04 — Coming Soon</option>
-        <option value="5">05 — Coming Soon</option>
-        <option value="6">06 — Coming Soon</option>
-        <option value="7">07 — Coming Soon</option>
-        <option value="8">08 — Coming Soon</option>
-        <option value="9">09 — Coming Soon</option>
-        <option value="10">10 — Coming Soon</option>
-        <option value="11">11 — Coming Soon</option>
-        <option value="12">12 — Coming Soon</option>
-        <option value="13">13 — Coming Soon</option>
-        <option value="14">14 — Coming Soon</option>
-      </select>
-    </div>
+    <button class="nav-btn" onclick="openChapterModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Chapters
+    </button>
+    <div class="nav-divider"></div>
     <button class="nav-btn" onclick="toggleStudyMode()">Study Mode</button>
     <button class="nav-btn green" onclick="openMasteryModal()">Mastery Check</button>
-    <a href="dashboard.html" class="nav-btn" style="font-size:12px;gap:6px;display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <div class="nav-divider"></div>
+    <a href="dashboard.html" class="nav-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Dashboard
+    </a>
     <div id="navAuthWrap">
       <button class="nav-btn green" onclick="openAuthModal()" style="display:flex;align-items:center;gap:7px;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -2526,7 +2450,7 @@
     <div class="modal">
       <div class="modal-eyebrow">Pacioli</div>
       <h3>Jump to a Chapter</h3>
-      <p class="modal-sub">Chapter 1 is fully built. Chapters 2–14 are scaffolded and ready for content.</p>
+      <p class="modal-sub">Chapters 1 &amp; 2 are fully built. More coming soon.</p>
       <div class="modal-chapters" id="modalChapterList"></div>
       <button class="modal-close" onclick="closeChapterModal()">Close</button>
     </div>
@@ -2537,10 +2461,10 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-      <div class="sidebar-head">
-        <div class="sidebar-label">Curriculum</div>
-        <div class="sidebar-title">14 Chapters</div>
-        <div class="sidebar-sub">Chapter 1 is live. The rest are scaffolded and ready to fill in.</div>
+      <div class="sb-head">
+        <div class="sb-label">Curriculum</div>
+        <div class="sb-title">14 Chapters</div>
+        <div class="sb-sub">Chapters 1 &amp; 2 are live.</div>
       </div>
       <div class="ch-list" id="chapterList"></div>
     </aside>
@@ -3269,14 +3193,11 @@
       if (n !== 1) { showToast("Chapter " + n + " — coming soon!"); return; }
       chapters.forEach(c => c.active = (c.num === n));
       renderChapters();
-      chapterSelect.value = String(n);
       jumpTo("hero");
     }
 
     function selectChapterFromDropdown() {
-      const n = parseInt(chapterSelect.value, 10);
-      if (n === 2) { window.location.href = "chapter2.html"; return; }
-      goChapter(n);
+      // nav pill removed — use openChapterModal() instead
     }
 
     // ===== Utilities =====
@@ -4108,19 +4029,24 @@
     function openChapterModal() {
       const list = document.getElementById("modalChapterList");
       list.innerHTML = "";
+      const liveTitles = {
+        1: "Intro to Accounting & Business",
+        2: "Analyzing Transactions"
+      };
       chapters.forEach(ch => {
+        const isLive = ch.num === 1 || ch.num === 2;
         const div = document.createElement("div");
-        div.className = "modal-ch" + (ch.active ? " current" : "");
+        div.className = "modal-ch" + (ch.num === 1 ? " current" : "");
         div.innerHTML = `
           <span class="modal-ch-num">${String(ch.num).padStart(2,'0')}</span>
-          <span class="modal-ch-title">${ch.num === 1 ? "Intro to Accounting & Business" : "Chapter " + ch.num}</span>
-          <span class="modal-ch-badge ${ch.num === 1 ? 'live' : 'soon'}">${ch.num === 1 ? "Live" : "Soon"}</span>
+          <span class="modal-ch-title">${liveTitles[ch.num] || "Chapter " + ch.num}</span>
+          <span class="modal-ch-badge ${isLive ? 'live' : 'soon'}">${isLive ? "Live" : "Soon"}</span>
         `;
-        if (!ch.active) {
-          div.onclick = () => {
-            closeChapterModal();
-            goChapter(ch.num);
-          };
+        if (ch.num === 2) {
+          div.style.cursor = "pointer";
+          div.onclick = () => { closeChapterModal(); window.location.href = "chapter2.html"; };
+        } else if (!ch.active) {
+          div.onclick = () => { closeChapterModal(); showToast("Chapter " + ch.num + " — coming soon!"); };
         }
         list.appendChild(div);
       });

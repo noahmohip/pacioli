@@ -17,11 +17,12 @@
     .nav-brand-text{font-family:"Playfair Display",serif;font-size:15px;font-weight:700;line-height:1.2;}
     .nav-brand-text small{display:block;font-family:"DM Sans",sans-serif;font-size:10px;font-weight:400;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;}
     .nav-spacer{flex:1;}
-    .nav-pill{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--muted);}
-    .nav-pill select{border:none;background:transparent;font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;color:var(--text);outline:none;cursor:pointer;}
-    .nav-btn{padding:8px 16px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .15s;white-space:nowrap;}
-    .nav-btn:hover{border-color:var(--border2);background:var(--surface3);}
-    .nav-btn.green{background:var(--green-dim);border-color:var(--green-bright);color:var(--green);}
+
+    .nav-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,color .15s;white-space:nowrap;text-decoration:none;}
+    .nav-btn svg{flex-shrink:0;}
+    .nav-divider{width:1px;height:22px;background:var(--border);flex-shrink:0;}
+    .nav-btn:hover{border-color:var(--border2);background:var(--surface3);color:var(--text);}
+    .nav-btn.green{background:var(--green);color:#071a10;border-color:transparent;font-weight:700;}
     .nav-btn.green:hover{opacity:.85;}
     /* AUTH */
     .nav-auth-wrap{position:relative;}
@@ -537,28 +538,18 @@
       <div class="nav-brand-text">Pacioli<small>Learning Portal</small></div>
     </a>
     <div class="nav-spacer"></div>
-    <div class="nav-pill">
-      <span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:.06em;flex-shrink:0;">CH</span>
-      <select id="chapterSelect" onchange="selectChapterFromDropdown()">
-        <option value="1">01 — Intro to Accounting &amp; Business</option>
-        <option value="2" selected>02 — Analyzing Transactions</option>
-        <option value="3">03 — Coming Soon</option>
-        <option value="4">04 — Coming Soon</option>
-        <option value="5">05 — Coming Soon</option>
-        <option value="6">06 — Coming Soon</option>
-        <option value="7">07 — Coming Soon</option>
-        <option value="8">08 — Coming Soon</option>
-        <option value="9">09 — Coming Soon</option>
-        <option value="10">10 — Coming Soon</option>
-        <option value="11">11 — Coming Soon</option>
-        <option value="12">12 — Coming Soon</option>
-        <option value="13">13 — Coming Soon</option>
-        <option value="14">14 — Coming Soon</option>
-      </select>
-    </div>
+    <button class="nav-btn" onclick="openChapterModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Chapters
+    </button>
+    <div class="nav-divider"></div>
     <button class="nav-btn" onclick="toggleStudyMode()">Study Mode</button>
     <button class="nav-btn green" onclick="openMasteryModal()">Mastery Check</button>
-    <a href="dashboard.html" class="nav-btn" style="font-size:12px;gap:6px;display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <div class="nav-divider"></div>
+    <a href="dashboard.html" class="nav-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Dashboard
+    </a>
     <div id="navAuth">
       <button class="nav-btn green" onclick="openAuthModal()" style="display:flex;align-items:center;gap:7px;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Log In
@@ -1310,11 +1301,7 @@
       showToast("Chapter "+n+" — coming soon!");
     }
     function selectChapterFromDropdown(){
-      const v=parseInt(document.getElementById("chapterSelect").value,10);
-      if(v===1){window.location.href="chapter1.html";return;}
-      if(v===2){jumpTo("hero");document.getElementById("chapterSelect").value="2";return;}
-      showToast("Chapter "+v+" — coming soon!");
-      document.getElementById("chapterSelect").value="2";
+      // nav-pill dropdown removed; chapters opened via openChapterModal()
     }
     function openChapterModal(){
       const list=document.getElementById("modalChapterList");list.innerHTML="";
