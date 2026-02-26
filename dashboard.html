@@ -248,7 +248,17 @@
       .tm-breakdown{grid-template-columns:1fr 1fr;}
       .streak-info{grid-template-columns:1fr 1fr;}
     }
-  </style>
+  
+    .grid{display:grid;}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;}
+    .cardTop{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+    .kicker{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;}
+    .big{font-family:"Playfair Display",serif;font-size:28px;font-weight:900;}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--border2);background:linear-gradient(90deg, rgba(59,130,246,.18), rgba(6,182,212,.12));color:var(--text);text-decoration:none;font-weight:600;}
+    .btn:hover{filter:brightness(1.1);}
+    .bar{height:8px;border-radius:999px;background:var(--surface3);overflow:hidden;margin-top:12px;border:1px solid var(--border);}
+    .fill{height:100%;background:linear-gradient(90deg,#3B82F6,#06B6D4);border-radius:999px;transition:width .4s;}
+    </style>
   <link rel="canonical" href="https://noahmohip.github.io/pacioli/dashboard.html" />
   <meta property="og:title" content="Dashboard | Pacioli" />
   <meta property="og:url" content="https://noahmohip.github.io/pacioli/dashboard.html" />
@@ -382,6 +392,109 @@
 
     <!-- RECENT ACTIVITY -->
     <div>
+      
+    <div class="sec">
+      <div class="sec-head"><h2>Test Progress</h2><span class="sec-tag" id="testSummary">Local</span></div>
+
+      <div class="sec" style="margin-top:18px;">
+      <div class="sec-head"><h2>Study Progress</h2><span class="sec-tag" id="studySummary">Local</span></div>
+      <div class="grid" style="grid-template-columns:repeat(12,1fr);gap:16px;">
+        <div class="card" style="grid-column:span 4;">
+          <div class="kicker">Streak</div>
+          <div class="big" id="studyStreak">—</div>
+          <div class="small" id="studyLast">—</div>
+        </div>
+        <div class="card" style="grid-column:span 4;">
+          <div class="kicker">Accuracy</div>
+          <div class="big" id="studyAcc">—</div>
+          <div class="small" id="studyCount">—</div>
+        </div>
+        <div class="card" style="grid-column:span 4;">
+          <div class="kicker">Weak Topic</div>
+          <div class="big" id="studyWeak">—</div>
+          <div class="small">Focus this in Study Mode</div>
+        </div>
+        <div class="card" style="grid-column:span 12;">
+          <div class="cardTop">
+            <div>
+              <div class="kicker">Study Mode</div>
+              <div class="small">Adaptive practice + drills + journal coach + mistake notebook.</div>
+            </div>
+            <a class="btn" href="study.html">Open Study</a>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 12;">
+          <div class="kicker">Topic Mastery</div>
+          <div class="small" style="margin-bottom:10px;">Percent correct in Study Mode by topic (local).</div>
+          <div style="display:grid;gap:10px;">
+            <div>
+              <div class="small" style="display:flex;justify-content:space-between;"><span>Accounting Equation</span><span id="m_equation">—</span></div>
+              <div class="bar"><div class="fill" id="b_equation" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="small" style="display:flex;justify-content:space-between;"><span>Debits & Credits</span><span id="m_debitcredit">—</span></div>
+              <div class="bar"><div class="fill" id="b_debitcredit" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="small" style="display:flex;justify-content:space-between;"><span>Transactions</span><span id="m_transaction">—</span></div>
+              <div class="bar"><div class="fill" id="b_transaction" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="small" style="display:flex;justify-content:space-between;"><span>Journal Entries</span><span id="m_je">—</span></div>
+              <div class="bar"><div class="fill" id="b_je" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="small" style="display:flex;justify-content:space-between;"><span>Statements</span><span id="m_statements">—</span></div>
+              <div class="bar"><div class="fill" id="b_statements" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+    
+      </div>
+    </div>
+
+      <div class="sec-head"><h2><span class="sec-tag" id="testSummary">Local</span></div>
+
+      <div class="grid" style="grid-template-columns:repeat(12,1fr);gap:16px;">
+        <div class="card" style="grid-column:span 6;">
+          <div class="cardTop">
+            <div>
+              <div class="kicker">Chapter 1</div>
+              <div class="big" id="ch1Best">—</div>
+              <div class="small" id="ch1Meta">Best score</div>
+            </div>
+            <a class="btn" href="test.html?chapter=1">Take Test</a>
+          </div>
+          <div class="bar"><div class="fill" id="ch1Bar" style="width:0%"></div></div>
+        </div>
+
+        <div class="card" style="grid-column:span 6;">
+          <div class="cardTop">
+            <div>
+              <div class="kicker">Chapter 2</div>
+              <div class="big" id="ch2Best">—</div>
+              <div class="small" id="ch2Meta">Best score</div>
+            </div>
+            <a class="btn" href="test.html?chapter=2">Take Test</a>
+          </div>
+          <div class="bar"><div class="fill" id="ch2Bar" style="width:0%"></div></div>
+        </div>
+
+        <div class="card" style="grid-column:span 12;">
+          <div class="cardTop" style="align-items:flex-start;">
+            <div>
+              <div class="kicker">Score History</div>
+              <div class="small" style="max-width:72ch;">
+                This is saved locally in your browser. (If you clear site data, it resets.)
+              </div>
+            </div>
+          </div>
+          <div id="scoreHistory" class="activity-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+    
       <div class="sec-head"><h2>Recent Activity</h2><span class="sec-tag" id="activityCount">Loading...</span></div>
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 24px;">
         <div class="activity-list" id="activityList">
@@ -1217,6 +1330,127 @@
     // Init render for non-auth state
     renderAll();
 
+  
+    // ---------- Local Test Progress (no sign-in required) ----------
+    function fmtDate(ts){
+      const d = new Date(ts);
+      return d.toLocaleString(undefined, {month:"short", day:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"});
+    }
+    function loadLocalScores(){
+      const raw = localStorage.getItem("pacioli_score_history");
+      let arr=[];
+      try{ arr = raw ? JSON.parse(raw) : []; }catch(e){ arr=[]; }
+      const byChap = { "1": [], "2": [] };
+      arr.forEach(x=>{ if(byChap[x.chapter]) byChap[x.chapter].push(x); });
+
+      function best(ch){
+        const list = byChap[ch] || [];
+        if(!list.length) return null;
+        return list.reduce((m,x)=> x.pct>m.pct ? x : m, list[0]);
+      }
+
+      const b1 = best("1"), b2 = best("2");
+      const set = (id, val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
+      const setW = (id, val)=>{ const el=document.getElementById(id); if(el) el.style.width=val; };
+
+      if(b1){
+        set("ch1Best", `${b1.pct}%`);
+        set("ch1Meta", `Best: ${b1.score}/${b1.max} • ${fmtDate(b1.ts)}`);
+        setW("ch1Bar", `${b1.pct}%`);
+      }else{
+        set("ch1Best","—");
+        set("ch1Meta","No attempts yet");
+        setW("ch1Bar","0%");
+      }
+
+      if(b2){
+        set("ch2Best", `${b2.pct}%`);
+        set("ch2Meta", `Best: ${b2.score}/${b2.max} • ${fmtDate(b2.ts)}`);
+        setW("ch2Bar", `${b2.pct}%`);
+      }else{
+        set("ch2Best","—");
+        set("ch2Meta","No attempts yet");
+        setW("ch2Bar","0%");
+      }
+
+      const listEl = document.getElementById("scoreHistory");
+      if(listEl){
+        if(!arr.length){
+          listEl.innerHTML = `<div style="padding:14px;color:var(--muted2);font-size:13px;">No test attempts yet. Take a test to start tracking.</div>`;
+        }else{
+          listEl.innerHTML = arr.slice(0,12).map(x=>`
+            <div class="activity">
+              <div>
+                <div class="activity-title">${x.title}</div>
+                <div class="activity-meta">${fmtDate(x.ts)} • Score ${x.score}/${x.max}</div>
+              </div>
+              <div class="activity-pill" style="background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.25);">${x.pct}%</div>
+            </div>
+          `).join("");
+        }
+      }
+
+      const sumEl = document.getElementById("testSummary");
+      if(sumEl){
+        sumEl.textContent = arr.length ? `${arr.length} attempt${arr.length===1?'':'s'}` : "Local";
+      }
+    }
+    window.addEventListener("load", loadLocalScores);
+
+    function labelTopic(topic){
+      const map={all:'All Topics',equation:'Accounting Equation',debitcredit:'Debits & Credits',transaction:'Transactions',je:'Journal Entries',statements:'Statements'};
+      return map[topic]||'All Topics';
+    }
+    function loadStudyStats(){
+      let s=null;
+      try{ s = JSON.parse(localStorage.getItem('pacioli_study_stats')||'null'); }catch(e){ s=null; }
+      if(!s){
+        const el=document.getElementById('studySummary'); if(el) el.textContent='Local';
+        const set=(id,val)=>{const e=document.getElementById(id); if(e) e.textContent=val;};
+        set('studyStreak','—'); set('studyAcc','—'); set('studyCount','No study yet'); set('studyLast','—'); set('studyWeak','—');
+        return;
+      }
+      const acc = s.total ? Math.round((s.correct/s.total)*100) : null;
+      const set=(id,val)=>{const e=document.getElementById(id); if(e) e.textContent=val;};
+      set('studyStreak', (s.streak||0));
+      set('studyAcc', (acc===null?'—':acc+'%'));
+      set('studyCount', `${s.studied||0} prompts studied`);
+      set('studyLast', s.lastDay ? ('Last: '+s.lastDay) : '—');
+      const weak = s.weak || {};
+      const top = Object.entries(weak).sort((a,b)=>b[1]-a[1])[0];
+      set('studyWeak', top ? labelTopic(top[0]) : '—');
+
+      // Topic mastery bars
+      const tc = s.topicCounts || {};
+      const topics = ['equation','debitcredit','transaction','je','statements'];
+      topics.forEach(tp=>{
+        const row = tc[tp];
+        const pct = row && row.t ? Math.round((row.c/row.t)*100) : null;
+        const lab = document.getElementById('m_'+tp);
+        const bar = document.getElementById('b_'+tp);
+        if(lab) lab.textContent = (pct===null?'—':pct+'%');
+        if(bar) bar.style.width = (pct===null?'0%':pct+'%');
+      });
+      const sum=document.getElementById('studySummary');
+      if(sum) sum.textContent = (s.studied||0) ? `${s.studied} studied` : 'Local';
+    }
+    window.addEventListener('load', loadStudyStats);
+
   </script>
+
+    <div style="text-align:center; margin:60px 0;">
+        <a href="test.html" style="
+            background: linear-gradient(90deg,#3B82F6,#06B6D4);
+            padding:16px 32px;
+            border-radius:8px;
+            color:white;
+            font-size:18px;
+            text-decoration:none;
+            font-weight:600;
+            box-shadow:0 0 15px rgba(59,130,246,0.6);
+        ">Take Test</a>
+    </div>
+    
+  <script src="api-client.js"></script>
 </body>
 </html>

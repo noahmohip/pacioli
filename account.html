@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Account | Pacioli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#050a14;--surface:rgba(255,255,255,.05);--surface2:rgba(255,255,255,.03);--text:rgba(255,255,255,.92);--muted:rgba(255,255,255,.68);--border:rgba(255,255,255,.10);--blue:#60a5fa;--cyan:#22d3ee;}
+    body{margin:0;font-family:"DM Sans",system-ui;background:radial-gradient(800px 500px at 20% 10%, rgba(59,130,246,.18), transparent 60%),radial-gradient(900px 600px at 80% 60%, rgba(6,182,212,.14), transparent 60%),var(--bg);color:var(--text);}
+    .top{max-width:980px;margin:0 auto;padding:22px 18px;}
+    a{color:var(--blue);text-decoration:none}
+    .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:900;letter-spacing:.08em}
+    .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(180deg, rgba(96,165,250,.35), rgba(34,211,238,.15));border:1px solid var(--border);display:grid;place-items:center;font-family:"Playfair Display",serif}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px}
+    h1{font-family:"Playfair Display",serif;margin:0 0 10px}
+    h2{margin:0 0 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    label{display:block;color:var(--muted);font-size:12px;margin-top:10px}
+    input,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);margin-top:6px}
+    button{margin-top:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(96,165,250,.35);background:linear-gradient(90deg, rgba(96,165,250,.22), rgba(34,211,238,.14));color:var(--text);font-weight:800;cursor:pointer}
+    .small{font-size:12px;color:var(--muted);line-height:1.5}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03);font-family:"DM Mono",monospace;font-size:11px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="nav">
+      <a class="brand" href="index.html"><span class="mark">P</span> PACIOLI</a>
+      <div class="pill" id="statusPill">Local-only</div>
+    </div>
+    <h1>Account</h1>
+    <p class="small">Run the server to save progress across devices + enable Teacher Mode + AI explanations.</p>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2>API Server</h2>
+      <label>API Base URL</label>
+      <input id="apiBase" placeholder="http://localhost:3001"/>
+      <button id="saveBase">Save API Base</button>
+      <div class="small" id="health"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Login</h2>
+        <label>Email</label><input id="le" type="email" placeholder="you@example.com"/>
+        <label>Password</label><input id="lp" type="password" placeholder="••••••••"/>
+        <button id="loginBtn">Login</button>
+        <div class="small" id="loginMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Create account</h2>
+        <label>Email</label><input id="re" type="email" placeholder="you@example.com"/>
+        <label>Password</label><input id="rp" type="password" placeholder="••••••••"/>
+        <label>Role</label>
+        <select id="role">
+          <option value="student" selected>Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
+        <button id="regBtn">Register</button>
+        <div class="small" id="regMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Join a class (students)</h2>
+        <label>Join code</label><input id="joinCode" placeholder="ABC123"/>
+        <button id="joinBtn">Join</button>
+        <div class="small" id="joinMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Teacher tools</h2>
+        <label>New class name</label><input id="className" placeholder="Period 3 - Accounting"/>
+        <button id="createClassBtn">Create class</button>
+        <div class="small" id="teacherMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script>
+    const qs = s=>document.querySelector(s);
+    const api = window.PacioliAPI;
+    qs("#apiBase").value = api.base;
+
+    async function refreshStatus(){
+      const pill = qs("#statusPill");
+      const t = api.token();
+      if(!t){ pill.textContent = "Local-only (no login)"; return; }
+      try{
+        const me = await api.me();
+        pill.textContent = (me.user.role==="teacher" ? "Teacher" : "Student") + " • logged in";
+      }catch{
+        pill.textContent = "Token invalid";
+      }
+    }
+
+    qs("#saveBase").onclick = async ()=>{
+      api.setBase(qs("#apiBase").value.trim());
+      try{ await api.health(); qs("#health").textContent = "Server OK ✔"; }
+      catch{ qs("#health").textContent = "Server not reachable."; }
+      refreshStatus();
+    };
+
+    qs("#loginBtn").onclick = async ()=>{
+      qs("#loginMsg").textContent = "";
+      try{
+        const out = await api.login(qs("#le").value, qs("#lp").value);
+        api.setToken(out.token);
+        qs("#loginMsg").textContent = "Logged in ✔";
+        refreshStatus();
+      }catch{ qs("#loginMsg").textContent = "Login failed."; }
+    };
+
+    qs("#regBtn").onclick = async ()=>{
+      qs("#regMsg").textContent = "";
+      try{
+        const out = await api.register(qs("#re").value, qs("#rp").value, qs("#role").value);
+        api.setToken(out.token);
+        qs("#regMsg").textContent = "Account created ✔";
+        refreshStatus();
+      }catch{ qs("#regMsg").textContent = "Register failed (email taken?)."; }
+    };
+
+    qs("#joinBtn").onclick = async ()=>{
+      qs("#joinMsg").textContent = "";
+      try{ await api.joinClass(qs("#joinCode").value.trim().toUpperCase()); qs("#joinMsg").textContent = "Joined ✔"; }
+      catch{ qs("#joinMsg").textContent = "Join failed."; }
+    };
+
+    qs("#createClassBtn").onclick = async ()=>{
+      qs("#teacherMsg").textContent = "";
+      try{
+        const out = await api.teacherCreateClass(qs("#className").value);
+        qs("#teacherMsg").textContent = `Created ✔ Join code: ${out.class.join_code}`;
+      }catch{ qs("#teacherMsg").textContent = "Create failed (login as teacher)."; }
+    };
+
+    refreshStatus();
+  </script>
+</body>
+</html>

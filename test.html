@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Test | Pacioli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2333;
+      --surface3: #222d3e;
+      --border: rgba(255,255,255,.08);
+      --border2: rgba(255,255,255,.13);
+      --text: #e8edf3;
+      --muted: #b8c4d4;
+      --muted2: #8b96a8;
+      --gold: #d4a843;
+      --gold-dim: rgba(212,168,67,.12);
+      --green: #2dba7e;
+      --green-dim: rgba(45,186,126,.12);
+      --green-bright: rgba(45,186,126,.25);
+      --red: #f06060;
+      --red-dim: rgba(240,96,96,.1);
+      --accent: #4f9cf9;
+      --accent2: #06b6d4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 0 40px; height: 68px;
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(13,17,23,.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--text); flex-shrink: 0;
+    }
+    .nav-logo {
+      width: 40px; height: 40px; border-radius: 10px; overflow: hidden;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border);
+      box-shadow: 0 0 20px rgba(45,186,126,.12); display: grid; place-items: center;
+    }
+    .nav-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .nav-brand-text { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; }
+    .nav-brand-text small {
+      display: block; font-family: 'DM Sans', sans-serif;
+      font-size: 11px; font-weight: 400; color: var(--muted2);
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .nav-spacer { flex: 1; }
+    .nav-link {
+      padding: 8px 16px; border-radius: 8px; text-decoration: none;
+      font-size: 14px; font-weight: 500; color: var(--muted2);
+      transition: color .15s, background .15s; white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--text); background: var(--surface2); }
+    .nav-btn {
+      padding: 8px 16px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+      transition: border-color .15s, background .15s; white-space: nowrap;
+    }
+    .nav-btn:hover { border-color: var(--border2); background: var(--surface3); }
+    .nav-btn.green { background: var(--green); border-color: var(--green); color: #071a10; }
+    .nav-btn.green:hover { opacity: .88; }
+
+    /* ===== AUTH ===== */
+    .nav-auth-wrap { position: relative; }
+    .user-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 12px 5px 5px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .user-btn:hover { border-color: var(--border2); background: var(--surface3); }
+    .user-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: block; }
+    .user-avatar-placeholder {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--green-dim); border: 1px solid rgba(45,186,126,.3);
+      display: grid; place-items: center; font-size: 12px; font-weight: 700;
+      color: var(--green); flex-shrink: 0;
+    }
+    .profile-dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 14px; padding: 8px; min-width: 220px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5); z-index: 500;
+      opacity: 0; pointer-events: none; transform: translateY(-8px);
+      transition: opacity .18s, transform .18s;
+    }
+    .profile-dropdown.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+    .profile-header { padding: 12px 12px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .profile-name { font-size: 14px; font-weight: 600; }
+    .profile-email { font-size: 12px; color: var(--muted2); margin-top: 2px; }
+    .profile-progress { padding: 10px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .profile-progress-label {
+      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted2); margin-bottom: 8px;
+    }
+    .progress-bar-wrap { height: 5px; background: var(--surface3); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+    .progress-bar-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width .4s; }
+    .progress-pct { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--green); }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px; font-size: 13px; color: var(--muted2);
+      cursor: pointer; transition: background .12s, color .12s;
+      border: none; background: transparent; width: 100%; text-align: left;
+      font-family: 'DM Sans', sans-serif; text-decoration: none;
+    }
+    .dropdown-item:hover { background: var(--surface2); color: var(--text); }
+    .dropdown-item.danger:hover { background: var(--red-dim); color: var(--red); }
+
+    /* ===== AUTH MODAL ===== */
+    .auth-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.7);
+      backdrop-filter: blur(8px); z-index: 9100;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .auth-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .auth-modal {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 20px; padding: 40px; max-width: 400px;
+      width: calc(100% - 48px); box-shadow: 0 40px 100px rgba(0,0,0,.6);
+      transform: translateY(16px) scale(.98); transition: transform .25s; text-align: center;
+    }
+    .auth-modal-overlay.open .auth-modal { transform: translateY(0) scale(1); }
+    .auth-logo-ring {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--green-dim); border: 2px solid rgba(45,186,126,.3);
+      display: grid; place-items: center; margin: 0 auto 20px;
+    }
+    .auth-modal h3 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+    .auth-modal p { font-size: 14px; color: var(--muted2); line-height: 1.65; margin-bottom: 28px; }
+    .google-btn {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; padding: 13px 20px; border-radius: 10px;
+      border: 1px solid var(--border2); background: #fff; color: #1f1f1f;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: box-shadow .15s, transform .15s;
+    }
+    .google-btn:hover { box-shadow: 0 4px 20px rgba(0,0,0,.3); transform: translateY(-1px); }
+    .auth-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; color: var(--muted2); font-size: 12px;
+    }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .auth-skip {
+      width: 100%; padding: 11px; border-radius: 9px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted2); font-family: 'DM Sans', sans-serif;
+      font-size: 14px; cursor: pointer; transition: border-color .15s, color .15s;
+    }
+    .auth-skip:hover { border-color: var(--border2); color: var(--text); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 120px 40px 80px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    .hero::after {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 900px 600px at 20% 40%, rgba(45,186,126,.13), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 80% 60%, rgba(79,156,249,.08), transparent 60%);
+    }
+    .money-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .cursor-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+    .hero-inner { position: relative; z-index: 1; max-width: 900px; text-align: center; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--green);
+      background: var(--green-dim); border: 1px solid rgba(45,186,126,.25);
+      padding: 6px 16px; border-radius: 999px; margin-bottom: 32px;
+      animation: fadeUp .8s ease both;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.4; transform:scale(.7); } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(44px,7vw,82px); font-weight: 900;
+      line-height: 1.06; letter-spacing: -.02em; color: #f0f5fa;
+      animation: fadeUp .8s .1s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero-sub {
+      margin: 28px auto 0; max-width: 620px;
+      font-size: 18px; line-height: 1.7; color: var(--muted); font-weight: 400;
+      animation: fadeUp .8s .2s ease both;
+    }
+    .hero-actions {
+      margin-top: 44px; display: flex; gap: 14px;
+      justify-content: center; flex-wrap: wrap;
+      animation: fadeUp .8s .3s ease both;
+    }
+    .btn-primary {
+      padding: 16px 36px; background: var(--green); color: #071a10;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+      border: none; border-radius: 10px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 32px rgba(45,186,126,.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(45,186,126,.35); }
+    .btn-secondary {
+      padding: 16px 36px; background: transparent; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+      border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-secondary:hover { border-color: var(--border2); background: var(--surface2); }
+
+    /* stats */
+    .stats-strip {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      margin-top: 72px; animation: fadeUp .8s .45s ease both;
+    }
+    .stat-item { padding: 20px 36px; border-right: 1px solid var(--border); text-align: center; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; line-height: 1; }
+    .stat-num span { color: var(--green); }
+    .stat-label { font-size: 12px; color: var(--muted2); letter-spacing: .04em; margin-top: 4px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+    /* ===== SECTIONS ===== */
+    .section { padding: 100px 40px; max-width: 1160px; margin: 0 auto; }
+    .section-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,42px); font-weight: 900; line-height: 1.15; margin-bottom: 16px; }
+    .section-title em { font-style: italic; color: var(--gold); }
+    .section-sub { font-size: 16px; color: var(--muted); line-height: 1.75; max-width: 600px; margin-bottom: 52px; }
+
+    /* ===== CHAPTERS GRID ===== */
+    .chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .chapter-card {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 22px 24px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px;
+      text-decoration: none; color: var(--text);
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .chapter-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: var(--border); transition: background .2s;
+    }
+    .chapter-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+    .chapter-card.active::before { background: var(--green); }
+    .chapter-card.active { border-color: rgba(45,186,126,.2); }
+    .chapter-card.active:hover { border-color: rgba(45,186,126,.4); box-shadow: 0 12px 40px rgba(45,186,126,.12); }
+    .card-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); letter-spacing: .06em; }
+    .chapter-card.active .card-num { color: var(--green); }
+    .card-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+    .card-features { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .card-feat {
+      font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2);
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 4px; padding: 3px 7px;
+    }
+    .chapter-card.active .card-feat { background: var(--green-dim); border-color: rgba(45,186,126,.2); color: var(--green); }
+    .card-badge {
+      display: inline-block; margin-top: 6px;
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: 4px 9px; border-radius: 5px;
+    }
+    .card-badge.live { background: var(--green-dim); border: 1px solid rgba(45,186,126,.25); color: var(--green); }
+    .card-badge.soon { background: var(--surface2); border: 1px solid var(--border); color: var(--muted2); }
+    .card-progress {
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      color: var(--gold); margin-top: 2px; display: none;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .feature-card {
+      padding: 28px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      transition: border-color .2s, transform .2s;
+    }
+    .feature-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 22px; margin-bottom: 16px;
+    }
+    .feature-icon.teal { background: var(--green-dim); border: 1px solid rgba(45,186,126,.2); }
+    .feature-icon.gold { background: var(--gold-dim); border: 1px solid rgba(212,168,67,.2); }
+    .feature-icon.blue { background: rgba(79,156,249,.1); border: 1px solid rgba(79,156,249,.2); }
+    .feature-icon.purple { background: rgba(160,100,255,.1); border: 1px solid rgba(160,100,255,.2); }
+    .feature-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ===== HOW IT WORKS / LEARNING PATH ===== */
+    .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .how-card {
+      padding: 26px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      position: relative; overflow: hidden;
+      transition: border-color .2s, transform .2s;
+    }
+    .how-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .how-num {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: grid; place-items: center;
+      font-family: 'DM Mono', monospace; font-size: 12px;
+      color: #0b1220; font-weight: 700;
+      background: linear-gradient(135deg, rgba(79,156,249,.9), rgba(6,182,212,.85));
+      box-shadow: 0 10px 30px rgba(79,156,249,.18);
+      margin-bottom: 14px;
+    }
+    .how-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .how-desc { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .how-bullets { margin-top: 14px; display: grid; gap: 8px; }
+    .how-bullets span {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--muted);
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+    }
+    .how-bullets span b { color: var(--text); font-weight: 700; }
+
+    /* ===== MINI SIM ===== */
+    .sim-wrap {
+      background: radial-gradient(ellipse 700px 500px at 30% 20%, rgba(79,156,249,.12), transparent 60%),
+                  radial-gradient(ellipse 600px 450px at 80% 60%, rgba(6,182,212,.08), transparent 60%);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 34px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px;
+      align-items: start;
+    }
+    .sim-left h3 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
+    .sim-left p { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 18px; }
+    .sim-chiprow { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em;
+      text-transform: uppercase; color: rgba(255,255,255,.78);
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(79,156,249,.12); border: 1px solid rgba(79,156,249,.25);
+    }
+    .sim-box {
+      background: rgba(13,17,23,.55);
+      border: 1px solid var(--border2); border-radius: 16px;
+      padding: 18px;
+    }
+    .sim-box-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent2); margin-bottom: 10px; }
+    .sim-prompt { font-size: 14px; font-weight: 700; margin-bottom: 14px; line-height: 1.5; }
+    .sim-row {
+      display: grid; grid-template-columns: 72px 1fr 120px;
+      gap: 10px; align-items: center; margin-bottom: 10px;
+    }
+    .sim-row label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); letter-spacing: .04em; }
+    .sim-select, .sim-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    .sim-input { font-family: 'DM Mono', monospace; }
+    .sim-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .sim-actions button {
+      flex: 1; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text); font-weight: 700; cursor: pointer;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .sim-actions button.primary { background: linear-gradient(135deg, rgba(79,156,249,.95), rgba(6,182,212,.9)); border-color: rgba(79,156,249,.55); color: #09121f; }
+    .sim-actions button:hover { transform: translateY(-1px); border-color: var(--border2); background: var(--surface3); }
+    .sim-actions button.primary:hover { filter: brightness(1.03); }
+    .sim-result {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size: 13px; line-height: 1.6;
+    }
+    .sim-result.ok { border-color: rgba(45,186,126,.45); background: rgba(45,186,126,.08); color: var(--green); }
+    .sim-result.bad { border-color: rgba(240,96,96,.45); background: rgba(240,96,96,.08); color: var(--red); }
+
+    /* ===== TESTIMONIALS ===== */
+    .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .test-card {
+      padding: 26px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      position: relative; overflow: hidden;
+    }
+    .test-quote { font-size: 15px; color: var(--text); line-height: 1.75; }
+    .test-meta { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .test-name { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); letter-spacing: .06em; text-transform: uppercase; }
+    .stars { display: inline-flex; gap: 2px; opacity: .95; }
+    .stars span { color: var(--gold); font-size: 14px; }
+
+    /* ===== QUIZ SPOTLIGHT ===== */
+    .quiz-spotlight {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 48px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 48px; align-items: center; margin-top: 56px;
+    }
+    .quiz-spotlight-text h3 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; margin-bottom: 12px; line-height: 1.2; }
+    .quiz-spotlight-text p { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
+    .quiz-stat-row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .quiz-stat-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: var(--green); }
+    .quiz-stat-label { font-size: 12px; color: var(--muted2); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .05em; }
+    .quiz-mockup { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .qm-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .qm-q { font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+    .qm-opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); font-size: 13px;
+      margin-bottom: 8px; background: var(--surface);
+    }
+    .qm-opt.correct { border-color: rgba(45,186,126,.5); background: rgba(45,186,126,.08); color: var(--green); }
+    .qm-letter {
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      width: 20px; height: 20px; border-radius: 4px;
+      background: var(--surface3); display: grid; place-items: center;
+      color: var(--muted2); flex-shrink: 0;
+    }
+    .qm-opt.correct .qm-letter { background: rgba(45,186,126,.2); color: var(--green); }
+
+    /* ===== PROGRESS SECTION ===== */
+    .progress-section {
+      background: linear-gradient(135deg, rgba(45,186,126,.06) 0%, rgba(212,168,67,.04) 100%);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .progress-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .progress-card { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; text-align: center; }
+    .progress-card-icon { font-size: 28px; margin-bottom: 12px; }
+    .progress-card-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .progress-card-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ===== CTA ===== */
+    .cta-banner { padding: 100px 40px; text-align: center; background: var(--surface); border-top: 1px solid var(--border); }
+    .cta-banner h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,48px); font-weight: 900; margin-bottom: 16px; }
+    .cta-banner p { font-size: 16px; color: var(--muted); max-width: 520px; margin: 0 auto 36px; line-height: 1.75; }
+    .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ===== FOOTER ===== */
+    footer { padding: 28px 40px; text-align: center; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted2); letter-spacing: .06em; border-top: 1px solid var(--border); }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--surface); border: 1px solid var(--border2);
+      color: var(--text); padding: 12px 24px; border-radius: 10px;
+      font-size: 14px; font-weight: 500; box-shadow: 0 8px 40px rgba(0,0,0,.4);
+      opacity: 0; transition: opacity .25s, transform .25s;
+      pointer-events: none; z-index: 9999; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; gap: 8px; }
+      .hero { padding: 100px 20px 60px; }
+      .section { padding: 60px 20px; }
+      .quiz-spotlight { grid-template-columns: 1fr; padding: 28px; gap: 28px; }
+      .sim-wrap { grid-template-columns: 1fr; padding: 22px; }
+      .stat-item { padding: 16px 20px; }
+      .cta-banner { padding: 60px 20px; }
+    }
+  
+
+/* Test layout additions */
+.test-wrap{max-width:1100px;margin:0 auto;padding:28px 18px 90px;}
+.test-head{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-top:18px;}
+.test-title h1{margin:0;font-size:38px;letter-spacing:-.02em;}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border2);border-radius:999px;background:rgba(255,255,255,.04);color:var(--muted);}
+.timer{font-family:"DM Mono",ui-monospace,Menlo,monospace;color:var(--text);border-color:rgba(59,130,246,.35);box-shadow:0 0 0 1px rgba(59,130,246,.12),0 0 18px rgba(59,130,246,.12) inset;}
+.progress{height:10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);overflow:hidden;}
+.progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--cyan));box-shadow:0 0 18px rgba(59,130,246,.35);}
+.test-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin-top:16px;}
+@media (max-width: 980px){.test-grid{grid-template-columns:1fr;}}
+.qcard{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:18px;padding:16px;}
+.qtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.qnum{font-family:"DM Mono",ui-monospace,Menlo,monospace;color:var(--muted2);}
+.qtext{font-size:16px;color:var(--text);margin-top:6px;line-height:1.5}
+.choices{margin-top:12px;display:grid;gap:10px}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,.18);cursor:pointer;transition:.15s;}
+.choice:hover{border-color:rgba(59,130,246,.35);transform:translateY(-1px)}
+.choice input{margin-top:3px}
+.choice strong{font-weight:600}
+.tag{font-size:12px;color:var(--muted2);border:1px solid var(--border);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.03)}
+.side{position:sticky;top:18px}
+.side .panel{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:18px;padding:14px}
+.side h3{margin:0 0 10px 0;font-size:14px;color:var(--muted)}
+.side .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text);font-weight:600;text-decoration:none;cursor:pointer;}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--cyan));border-color:rgba(59,130,246,.4);box-shadow:0 0 24px rgba(59,130,246,.18);}
+.btn.danger{background:rgba(240,96,96,.12);border-color:rgba(240,96,96,.35);color:#ffd2d2;}
+.small{font-size:12px;color:var(--muted2);line-height:1.35}
+.section-title{margin-top:16px;margin-bottom:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:700px){.match-grid{grid-template-columns:1fr}}
+.match-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,.18)}
+.match-item select, .je-row select, .je-row input{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(13,17,23,.75);color:var(--text);outline:none}
+.je{margin-top:10px;display:grid;gap:10px}
+.je-row{display:grid;grid-template-columns:1.1fr .9fr .5fr;gap:10px}
+@media (max-width:700px){.je-row{grid-template-columns:1fr}}
+.result{margin-top:14px;padding:12px 12px;border-radius:16px;border:1px solid var(--border2);background:rgba(0,0,0,.25)}
+.good{border-color:rgba(45,186,126,.45);box-shadow:0 0 0 1px rgba(45,186,126,.12),0 0 22px rgba(45,186,126,.10) inset}
+.bad{border-color:rgba(240,96,96,.45);box-shadow:0 0 0 1px rgba(240,96,96,.12),0 0 22px rgba(240,96,96,.10) inset}
+
+  
+    .revrow{border-top:1px solid var(--border);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:8px 16px;}
+    .revrow .revQ{color:var(--text);font-size:13px;line-height:1.45;}
+    .revrow .revMeta{grid-column:1 / -1;color:var(--text);font-size:12px;line-height:1.55;}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-family:"DM Mono",monospace;font-size:11px;border:1px solid var(--border2);}
+    .pillGood{background:var(--green-dim);border-color:rgba(45,186,126,.35);color:#b9f6da;}
+    .pillBad{background:var(--red-dim);border-color:rgba(240,96,96,.35);color:#ffd0d0;}
+    </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <canvas id="bgCanvas"></canvas>
+
+  <nav>
+    <a href="index.html" class="nav-brand">
+      <div class="nav-logo"><img src="logo-pacioli.png" alt="Pacioli"></div>
+      <div class="nav-brand-text">Pacioli<small>Learning Portal</small></div>
+    </a>
+    <div class="nav-spacer"></div>
+    <a href="dashboard.html" class="nav-btn">Dashboard</a>
+    <a href="chapter1.html" class="nav-btn">Chapter 1</a>
+    <a href="chapter2.html" class="nav-btn">Chapter 2</a>
+    <a href="test.html" class="nav-btn green">Test</a>
+  </nav>
+
+  <main class="test-wrap">
+    <div class="test-head">
+      <div class="test-title">
+        <div class="pill"><span class="dot"></span> Timed Assessment • ~20 minutes</div>
+        <h1 id="testH1">Pacioli Test</h1>
+        <div class="muted" id="testSub">Multiple choice • Matching • Journal entries</div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+        <div class="pill timer" id="timerPill">⏱ 20:00</div>
+        <div class="pill">Score: <strong id="scoreLive">0</strong>/<span id="scoreMax">0</span></div>
+      </div>
+    </div>
+
+    <div class="progress" style="margin-top:14px;">
+      <div id="progressBar"></div>
+    </div>
+
+    <div class="test-grid">
+      <section id="questionArea"></section>
+
+      <aside class="side">
+        <div class="panel">
+          <h3>Controls</h3>
+          <div class="btnrow">
+            <button class="btn primary" id="submitBtn">Submit & Grade</button>
+            <button class="btn" id="saveBtn">Save</button>
+            <button class="btn danger" id="resetBtn">Reset</button>
+          </div>
+          <div class="small" style="margin-top:10px;">
+            Your progress saves to this device. Timer starts when the page loads.
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:12px;">
+          <h3>Quick Nav</h3>
+          <div id="navDots" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <div class="panel" style="margin-top:12px;">
+          <h3>Results</h3>
+          <div id="resultBox" class="result" style="display:none;"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script>
+/* ---------- Background animation (lightweight) ---------- */
+(function(){
+  const c = document.getElementById('bgCanvas');
+  const ctx = c.getContext('2d');
+  let w=0,h=0;
+  const pts = Array.from({length:90},()=>({
+    x:Math.random(), y:Math.random(),
+    vx:(Math.random()-.5)*0.00035,
+    vy:(Math.random()-.5)*0.00035,
+    s:Math.random()*1.4+0.4
+  }));
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;}
+  window.addEventListener('resize',resize); resize();
+  function step(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of pts){
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=1; if(p.x>1)p.x=0;
+      if(p.y<0)p.y=1; if(p.y>1)p.y=0;
+      const x=p.x*w, y=p.y*h;
+      ctx.fillStyle='rgba(120,185,255,0.45)';
+      ctx.fillRect(x,y,p.s,p.s);
+    }
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const a=pts[i], b=pts[j];
+        const dx=(a.x-b.x)*w, dy=(a.y-b.y)*h;
+        const d=Math.hypot(dx,dy);
+        if(d<140){
+          ctx.strokeStyle='rgba(59,130,246,'+(0.08*(1-d/140)).toFixed(3)+')';
+          ctx.beginPath(); ctx.moveTo(a.x*w,a.y*h); ctx.lineTo(b.x*w,b.y*h); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  step();
+})();
+
+/* ---------- Test Data ---------- */
+const ACCOUNT_OPTIONS = [
+  "Cash","Accounts Receivable","Supplies","Equipment","Prepaid Rent",
+  "Accounts Payable","Unearned Revenue","Common Stock","Dividends",
+  "Service Revenue","Salaries Expense","Rent Expense","Utilities Expense"
+];
+
+
+const TESTS = {
+  "1": {
+    title: "Chapter 1 Test — Intro to Accounting",
+    mcq: [
+      { q:"Which statement best describes the purpose of accounting?",
+        a:["To record only cash transactions","To provide useful financial information for decisions","To maximize profit","To eliminate taxes"],
+        c:1,
+        exp:"Accounting’s main job is to provide information that helps people make decisions (owners, investors, lenders, managers)."
+      },
+      { q:"The accounting equation is:",
+        a:["Assets = Revenue − Expenses","Assets = Liabilities + Equity","Equity = Assets + Liabilities","Assets = Liabilities − Equity"],
+        c:1,
+        exp:"The foundation is Assets = Liabilities + Equity."
+      },
+      { q:"Which is an asset?",
+        a:["Accounts Payable","Service Revenue","Equipment","Common Stock"],
+        c:2,
+        exp:"Equipment is a resource the business owns and uses to generate future benefits."
+      },
+      { q:"If a business earns revenue on account, what happens?",
+        a:["Assets decrease; equity decreases","Assets increase; equity increases","Liabilities increase; equity decreases","Assets decrease; liabilities increase"],
+        c:1,
+        exp:"Accounts Receivable (asset) goes up and revenue increases equity."
+      },
+      { q:"Which account normally has a credit balance?",
+        a:["Cash","Supplies","Accounts Payable","Dividends"],
+        c:2,
+        exp:"Liabilities and equity accounts normally carry credit balances; Accounts Payable is a liability."
+      },
+      { q:"A business pays rent for the month. This is recorded as:",
+        a:["Increase asset, decrease asset","Increase expense, decrease asset","Increase liability, increase expense","Increase revenue, increase asset"],
+        c:1,
+        exp:"Rent Expense increases (debit) and Cash decreases (credit)."
+      },
+      { q:"Which financial statement reports revenues and expenses?",
+        a:["Balance Sheet","Income Statement","Statement of Cash Flows","Owner’s Equity Statement"],
+        c:1,
+        exp:"The income statement reports revenues, expenses, and net income."
+      },
+      { q:"Net income increases:",
+        a:["Assets only","Liabilities only","Equity","Expenses"],
+        c:2,
+        exp:"Net income increases equity (it’s revenues minus expenses)."
+      },
+      { q:"Which account is an owner's claim on assets?",
+        a:["Revenue","Equity","Expense","Liability"],
+        c:1,
+        exp:"Equity represents the owner’s residual claim after liabilities."
+      },
+      { q:"Which event is MOST likely a business transaction?",
+        a:["Owner reads an article about markets","Company hires an employee (no work performed yet)","Company buys supplies for cash","Manager plans next month’s budget"],
+        c:2,
+        exp:"A transaction is recorded when it has a measurable financial impact; buying supplies for cash changes accounts."
+      },
+      { q:"Which of these increases equity?",
+        a:["Paying accounts payable","Earning service revenue","Buying equipment with cash","Owner withdrawal of cash"],
+        c:1,
+        exp:"Revenues increase equity; paying liabilities decreases cash and liabilities; purchases swap assets; withdrawals decrease equity."
+      },
+      { q:"Which is an example of a liability?",
+        a:["Accounts Receivable","Supplies","Notes Payable","Service Revenue"],
+        c:2,
+        exp:"Notes Payable is an obligation owed to others."
+      },
+      { q:"If assets increase by $1,000 and liabilities do NOT change, then equity must:",
+        a:["Increase by $1,000","Decrease by $1,000","Stay the same","Increase by $500"],
+        c:0,
+        exp:"From A = L + E, if A goes up and L is unchanged, E must increase by the same amount."
+      },
+      { q:"Which account would appear on the balance sheet?",
+        a:["Wages Expense","Service Revenue","Equipment","Dividends"],
+        c:2,
+        exp:"Equipment is an asset reported on the balance sheet."
+      },
+      { q:"A company provides services for cash. Which accounts change?",
+        a:["Cash increases; Service Revenue increases","Cash decreases; Service Revenue increases","Accounts Receivable increases; Cash increases","Supplies increases; Cash decreases"],
+        c:0,
+        exp:"You receive cash (asset up) and earn revenue (equity up)."
+      },
+      { q:"Which statement is true about expenses?",
+        a:["Expenses increase equity","Expenses decrease equity","Expenses are liabilities","Expenses increase assets"],
+        c:1,
+        exp:"Expenses reduce equity because they reduce net income."
+      },
+      { q:"If a company buys equipment by signing a note payable, then:",
+        a:["Assets increase; liabilities increase","Assets increase; equity increases","Assets decrease; liabilities decrease","Liabilities decrease; equity increases"],
+        c:0,
+        exp:"Equipment (asset) increases and Notes Payable (liability) increases."
+      },
+      { q:"Which account is a contra-asset (reduces an asset)?",
+        a:["Accumulated Depreciation","Accounts Payable","Common Stock","Service Revenue"],
+        c:0,
+        exp:"Accumulated Depreciation reduces the book value of an asset like equipment."
+      },
+      { q:"Which is the BEST description of a chart of accounts?",
+        a:["A list of employees","A numbered list of all accounts used by a business","A list of customers who owe money","A schedule of payments due"],
+        c:1,
+        exp:"A chart of accounts is the complete list of accounts used to record transactions."
+      },
+      { q:"Why must every transaction keep the accounting equation in balance?",
+        a:["Because profit depends on balance","Because double-entry requires equal debits and credits","Because banks require it","Because taxes require it"],
+        c:1,
+        exp:"Double-entry accounting records equal debits and credits, which keeps A = L + E balanced."
+      }
+    ],
+    match: [
+      ["Asset","Resource owned that provides future benefit"],
+      ["Liability","Obligation owed to others"],
+      ["Equity","Owner’s claim on assets"],
+      ["Revenue","Increases equity from business activity"],
+      ["Expense","Decreases equity from operating costs"],
+      ["Dividend","Distribution of earnings to owners (reduces equity)"]
+    ],
+    matchExp: [
+      "Assets help produce future benefits.",
+      "Liabilities are debts/obligations.",
+      "Equity is the owner’s residual interest.",
+      "Revenues raise equity through earnings.",
+      "Expenses lower equity through costs.",
+      "Dividends are owner payouts (not expenses)."
+    ],
+    journal: [
+      { q:"Owner invests $20,000 cash into the business.",
+        why:"Cash increases (debit). Owner equity increases (credit).",
+        lines:[
+          {type:"debit", account:"Cash", amount:20000},
+          {type:"credit", account:"Common Stock", amount:20000}
+        ]
+      },
+      { q:"Purchased equipment for $5,000 cash.",
+        why:"Equipment increases (debit). Cash decreases (credit).",
+        lines:[
+          {type:"debit", account:"Equipment", amount:5000},
+          {type:"credit", account:"Cash", amount:5000}
+        ]
+      },
+      { q:"Paid $1,200 for one month of rent.",
+        why:"Rent is an expense (debit). Paying cash decreases cash (credit).",
+        lines:[
+          {type:"debit", account:"Rent Expense", amount:1200},
+          {type:"credit", account:"Cash", amount:1200}
+        ]
+      },
+      { q:"Received $2,400 cash for services performed.",
+        why:"Cash increases (debit). Service Revenue increases equity (credit).",
+        lines:[
+          {type:"debit", account:"Cash", amount:2400},
+          {type:"credit", account:"Service Revenue", amount:2400}
+        ]
+      }
+    ]
+  },
+  "2": {
+    title: "Chapter 2 Test — Analyzing Transactions",
+    mcq: [
+      { q:"A transaction is recorded only when it:",
+        a:["Changes the accounting equation","Involves cash","Is approved by the bank","Is profitable"],
+        c:0,
+        exp:"If nothing measurable changes in accounts, there’s nothing to record."
+      },
+      { q:"A debit to an expense account will:",
+        a:["Decrease equity","Increase equity","Increase liabilities","Decrease assets"],
+        c:0,
+        exp:"Expenses reduce net income, which reduces equity."
+      },
+      { q:"Paid $900 for utilities. The entry is:",
+        a:["Dr Utilities Expense; Cr Cash","Dr Cash; Cr Utilities Expense","Dr Utilities Expense; Cr Accounts Payable","Dr Accounts Payable; Cr Utilities Expense"],
+        c:0,
+        exp:"You paid cash, so Cash decreases; utilities is an expense."
+      },
+      { q:"Received $1,200 cash from a customer on account. This will:",
+        a:["Increase cash, increase revenue","Increase cash, decrease accounts receivable","Decrease cash, increase revenue","Decrease accounts receivable, decrease revenue"],
+        c:1,
+        exp:"Collecting on account means swap A/R for cash; revenue was recognized earlier."
+      },
+      { q:"When a company provides services for cash, it should:",
+        a:["Debit Cash; Credit Service Revenue","Debit Service Revenue; Credit Cash","Debit Accounts Receivable; Credit Cash","Debit Cash; Credit Accounts Payable"],
+        c:0,
+        exp:"Cash (asset) increases with a debit; revenue increases with a credit."
+      },
+      { q:"Which account is a liability?",
+        a:["Unearned Revenue","Supplies","Dividends","Service Revenue"],
+        c:0,
+        exp:"Unearned Revenue is a liability (you owe service/product in the future)."
+      },
+      { q:"Paying an account payable will:",
+        a:["Increase liabilities","Decrease liabilities and decrease assets","Increase assets and increase liabilities","Decrease assets and increase revenue"],
+        c:1,
+        exp:"Cash goes down (asset), and A/P goes down (liability)."
+      },
+      { q:"If total debits exceed total credits, the journal entry is:",
+        a:["Balanced","Unbalanced (error)","A correcting entry","A compound entry"],
+        c:1,
+        exp:"Debits must equal credits for every entry."
+      },
+      { q:"A compound journal entry means:",
+        a:["Only one account is used","More than two accounts are affected","Only cash accounts are affected","It is always an error"],
+        c:1,
+        exp:"Compound entries involve 3+ accounts (still debits = credits)."
+      },
+      { q:"Bought supplies for $700 on account. Which is correct?",
+        a:["Dr Supplies; Cr Accounts Payable","Dr Accounts Payable; Cr Supplies","Dr Supplies; Cr Cash","Dr Cash; Cr Supplies"],
+        c:0,
+        exp:"Supplies increases; liability increases because you owe money."
+      },
+      { q:"Provided services for $3,000 on account. Which is correct?",
+        a:["Dr Cash; Cr Service Revenue","Dr Accounts Receivable; Cr Service Revenue","Dr Service Revenue; Cr Accounts Receivable","Dr Accounts Payable; Cr Service Revenue"],
+        c:1,
+        exp:"On account means Accounts Receivable increases; revenue increases."
+      },
+      { q:"Owner withdraws $400 cash for personal use. Which is correct?",
+        a:["Dr Cash; Cr Dividends","Dr Dividends; Cr Cash","Dr Wages Expense; Cr Cash","Dr Service Revenue; Cr Cash"],
+        c:1,
+        exp:"Dividends (or Withdrawals) increase with a debit; cash decreases with a credit."
+      },
+      { q:"A debit to Cash will:",
+        a:["Increase cash","Decrease cash","Increase liabilities","Decrease revenue"],
+        c:0,
+        exp:"Cash is an asset; debits increase assets."
+      },
+      { q:"A credit to Accounts Receivable will:",
+        a:["Increase A/R","Decrease A/R","Increase cash","Increase equity"],
+        c:1,
+        exp:"Accounts Receivable is an asset; credits decrease assets."
+      },
+      { q:"Received $1,000 cash before performing services. The entry is:",
+        a:["Dr Cash; Cr Service Revenue","Dr Cash; Cr Unearned Revenue","Dr Unearned Revenue; Cr Cash","Dr Accounts Receivable; Cr Unearned Revenue"],
+        c:1,
+        exp:"You owe services later → liability (Unearned Revenue)."
+      },
+      { q:"A correct journal entry MUST have:",
+        a:["More debits than credits","More credits than debits","Equal total debits and total credits","Only two accounts"],
+        c:2,
+        exp:"Balance is required; number of accounts can vary."
+      },
+      { q:"Paid $600 on a note payable. If $50 is interest, which is true?",
+        a:["Cash decreases $600; liabilities decrease $600","Cash decreases $600; liability decreases $550; expense increases $50","Cash decreases $600; expense increases $600","Cash decreases $550; liability decreases $550; expense increases $50"],
+        c:1,
+        exp:"Principal reduces the note; interest is an expense."
+      },
+      { q:"Purchased equipment for $8,000 by signing a note payable. Which is correct?",
+        a:["Dr Equipment; Cr Cash","Dr Cash; Cr Equipment","Dr Equipment; Cr Notes Payable","Dr Notes Payable; Cr Equipment"],
+        c:2,
+        exp:"Equipment increases; Notes Payable increases."
+      },
+      { q:"Paid $1,500 cash to employees for wages. Which is correct?",
+        a:["Dr Wages Expense; Cr Cash","Dr Cash; Cr Wages Expense","Dr Wages Expense; Cr Accounts Payable","Dr Accounts Payable; Cr Wages Expense"],
+        c:0,
+        exp:"Wages expense increases; cash decreases."
+      },
+      { q:"Collected $900 from a customer for services performed today. Which is correct?",
+        a:["Dr Cash; Cr Accounts Receivable","Dr Cash; Cr Service Revenue","Dr Accounts Receivable; Cr Cash","Dr Service Revenue; Cr Cash"],
+        c:1,
+        exp:"Because services were performed today, it’s revenue (not A/R)."
+      }
+    ],
+    match: [
+      ["Debit","Left side of an account"],
+      ["Credit","Right side of an account"],
+      ["Accounts Receivable","Asset from credit sales"],
+      ["Accounts Payable","Liability from purchases on account"],
+      ["Unearned Revenue","Liability for cash received before earning revenue"],
+      ["Compound Entry","Journal entry with more than two accounts"]
+    ],
+    matchExp: [
+      "Debits are entered on the left side.",
+      "Credits are entered on the right side.",
+      "A/R represents amounts customers owe.",
+      "A/P represents amounts you owe suppliers.",
+      "Unearned revenue means you still owe the service.",
+      "Compound entries affect 3+ accounts."
+    ],
+    journal: [
+      { q:"Provided services for $3,500 cash.",
+        why:"Cash increases (debit). Service Revenue increases (credit).",
+        lines:[
+          {type:"debit", account:"Cash", amount:3500},
+          {type:"credit", account:"Service Revenue", amount:3500}
+        ]
+      },
+      { q:"Bought supplies on account for $800.",
+        why:"Supplies increase (debit). Accounts Payable increases (credit).",
+        lines:[
+          {type:"debit", account:"Supplies", amount:800},
+          {type:"credit", account:"Accounts Payable", amount:800}
+        ]
+      },
+      { q:"Collected $1,100 cash from a customer who owed the business.",
+        why:"Cash increases (debit). Accounts Receivable decreases (credit).",
+        lines:[
+          {type:"debit", account:"Cash", amount:1100},
+          {type:"credit", account:"Accounts Receivable", amount:1100}
+        ]
+      },
+      { q:"Received $600 cash in advance for services to be performed next week.",
+        why:"Cash increases (debit). Unearned Revenue increases (credit) until the service is performed.",
+        lines:[
+          {type:"debit", account:"Cash", amount:600},
+          {type:"credit", account:"Unearned Revenue", amount:600}
+        ]
+      }
+    ]
+  }
+};
+
+/* ---------- Helpers ---------- */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+
+const qs = (s,el=document)=>el.querySelector(s);
+const qsa = (s,el=document)=>Array.from(el.querySelectorAll(s));
+
+const url = new URL(window.location.href);
+const chapter = url.searchParams.get("chapter") || "2";
+const test = TESTS[chapter] || TESTS["2"];
+
+qs("#testH1").textContent = test.title;
+qs("#scoreMax").textContent = String(test.mcq.length + test.match.length + test.journal.length);
+
+const storeKey = "pacioli_test_ch"+chapter;
+
+/* ---------- Render ---------- */
+function render(){
+  const area = qs("#questionArea");
+  area.innerHTML = "";
+
+  test.mcq.forEach((item, i)=>{
+    const id = `mcq_${i}`;
+    const card = document.createElement("div");
+    card.className="qcard";
+    card.id = `q_${id}`;
+    card.innerHTML = `
+      <div class="qtop">
+        <div>
+          <div class="qnum">Q${i+1} <span class="tag">MCQ</span></div>
+          <div class="qtext">${item.q}</div>
+        </div>
+      </div>
+      <div class="choices">
+        ${item.a.map((opt,idx)=>`
+          <label class="choice">
+            <input type="radio" name="${id}" value="${idx}">
+            <div><strong>${String.fromCharCode(65+idx)}.</strong> ${opt}</div>
+          </label>`).join("")}
+      </div>
+    `;
+    area.appendChild(card);
+  });
+
+  const mt = document.createElement("div");
+  mt.className="qcard";
+  mt.id = "q_match";
+  mt.innerHTML = `
+    <div class="qtop">
+      <div>
+        <div class="qnum">Section <span class="tag">Matching</span></div>
+        <div class="qtext">Match each term to the best definition.</div>
+        <div class="section-title">Terms</div>
+      </div>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+  `;
+  area.appendChild(mt);
+
+  const defs = test.match.map(x=>x[1]);
+  const shuffled = defs.map((d,i)=>({d,i}))
+    .sort((a,b)=>((a.i*7+Number(chapter))%11)-((b.i*7+Number(chapter))%11))
+    .map(x=>x.d);
+
+  const mg = qs("#matchGrid");
+  test.match.forEach((pair, i)=>{
+    const term = pair[0];
+    const row = document.createElement("div");
+    row.className="match-item";
+    row.innerHTML = `
+      <div style="min-width:180px;color:var(--text);font-weight:600">${term}</div>
+      <div style="flex:1">
+        <select data-match="${i}">
+          <option value="">Select…</option>
+          ${shuffled.map(d=>`<option value="${d.replace(/"/g,'&quot;')}">${d}</option>`).join("")}
+        </select>
+      </div>
+    `;
+    mg.appendChild(row);
+  });
+
+  const je = document.createElement("div");
+  je.className="qcard";
+  je.id="q_journal";
+  je.innerHTML = `
+    <div class="qtop">
+      <div>
+        <div class="qnum">Section <span class="tag">Journal Entries</span></div>
+        <div class="qtext">Complete each entry with correct debit/credit accounts and amounts.</div>
+      </div>
+    </div>
+    <div class="je" id="jeArea"></div>
+  `;
+  area.appendChild(je);
+
+  const jeArea = qs("#jeArea");
+  test.journal.forEach((j,i)=>{
+    const block = document.createElement("div");
+    block.className="match-item";
+    block.style.alignItems="stretch";
+    block.innerHTML = `
+      <div style="flex:1">
+        <div style="color:var(--text);font-weight:650;margin-bottom:8px;">JE${i+1}: ${j.q}</div>
+        <div class="je-row">
+          <select data-je="${i}" data-line="0" data-field="account"></select>
+          <select data-je="${i}" data-line="0" data-field="type">
+            <option value="">Type…</option><option value="debit">Debit</option><option value="credit">Credit</option>
+          </select>
+          <input data-je="${i}" data-line="0" data-field="amount" inputmode="numeric" placeholder="Amount" />
+        </div>
+        <div class="je-row" style="margin-top:10px;">
+          <select data-je="${i}" data-line="1" data-field="account"></select>
+          <select data-je="${i}" data-line="1" data-field="type">
+            <option value="">Type…</option><option value="debit">Debit</option><option value="credit">Credit</option>
+          </select>
+          <input data-je="${i}" data-line="1" data-field="amount" inputmode="numeric" placeholder="Amount" />
+        </div>
+        <div class="small" style="margin-top:8px;">Tip: amounts must match exactly (no commas needed).</div>
+      </div>
+    `;
+    jeArea.appendChild(block);
+  });
+
+  qsa('select[data-field="account"]').forEach(sel=>{
+    sel.innerHTML = '<option value="">Account…</option>' + ACCOUNT_OPTIONS.map(a=>`<option value="${a}">${a}</option>`).join("");
+  });
+
+  const nav = qs("#navDots");
+  nav.innerHTML="";
+  const total = test.mcq.length + 2;
+  for(let i=0;i<total;i++){
+    const b=document.createElement("button");
+    b.className="btn";
+    b.style.padding="8px 10px";
+    b.style.borderRadius="12px";
+    b.style.fontSize="12px";
+    b.textContent = i < test.mcq.length ? `Q${i+1}` : (i===test.mcq.length ? "Match" : "Journal");
+    b.onclick=()=>{
+      const target = i < test.mcq.length ? `q_mcq_${i}` : (i===test.mcq.length ? "q_match" : "q_journal");
+      const el=qs("#"+target);
+      if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    nav.appendChild(b);
+  }
+
+  loadProgress();
+  updateProgress();
+}
+
+/* ---------- Progress Save/Load ---------- */
+function snapshot(){
+  const data={ mcq:[], match:[], journal:[] };
+  test.mcq.forEach((_,i)=>{
+    const sel = qs(`input[name="mcq_${i}"]:checked`);
+    data.mcq[i]= sel ? Number(sel.value) : null;
+  });
+  qsa('select[data-match]').forEach(sel=>{
+    data.match[Number(sel.dataset.match)] = sel.value || "";
+  });
+  test.journal.forEach((_,i)=>{
+    data.journal[i]=[0,1].map(line=>({
+      account: (qs(`select[data-je="${i}"][data-line="${line}"][data-field="account"]`)||{}).value || "",
+      type: (qs(`select[data-je="${i}"][data-line="${line}"][data-field="type"]`)||{}).value || "",
+      amount: (qs(`input[data-je="${i}"][data-line="${line}"][data-field="amount"]`)||{}).value || ""
+    }));
+  });
+  data.timeLeft = timeLeft;
+  return data;
+}
+function saveProgress(){ localStorage.setItem(storeKey, JSON.stringify(snapshot())); toast("Saved"); }
+function loadProgress(){
+  const raw = localStorage.getItem(storeKey);
+  if(!raw) return;
+  try{
+    const data = JSON.parse(raw);
+    if(typeof data.timeLeft==="number") timeLeft = Math.max(0, data.timeLeft);
+    test.mcq.forEach((_,i)=>{
+      const v = data.mcq?.[i];
+      if(v===0 || v){
+        const el = qs(`input[name="mcq_${i}"][value="${v}"]`);
+        if(el) el.checked=true;
+      }
+    });
+    qsa('select[data-match]').forEach(sel=>{
+      const v = data.match?.[Number(sel.dataset.match)] || "";
+      if(v) sel.value=v;
+    });
+    test.journal.forEach((_,i)=>{
+      [0,1].forEach(line=>{
+        const row=data.journal?.[i]?.[line];
+        if(!row) return;
+        const a=qs(`select[data-je="${i}"][data-line="${line}"][data-field="account"]`); if(a) a.value=row.account||"";
+        const t=qs(`select[data-je="${i}"][data-line="${line}"][data-field="type"]`); if(t) t.value=row.type||"";
+        const m=qs(`input[data-je="${i}"][data-line="${line}"][data-field="amount"]`); if(m) m.value=row.amount||"";
+      });
+    });
+  }catch(e){}
+}
+
+/* ---------- Grading ---------- */
+
+function saveAttempt(score, max){
+  const pct = Math.round((score/max)*100);
+  const key = "pacioli_score_history";
+  const raw = localStorage.getItem(key);
+  let arr = [];
+  try{ arr = raw ? JSON.parse(raw) : []; }catch(e){ arr=[]; }
+  arr.unshift({
+    ts: Date.now(),
+    chapter: chapter,
+    title: test.title,
+    score, max, pct
+  });
+  // keep last 50
+  arr = arr.slice(0,50);
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function grade(){
+  const snap = snapshot();
+  let score=0;
+  const max = test.mcq.length + test.match.length + test.journal.length;
+
+  const review = {
+    mcq: [],
+    match: [],
+    journal: []
+  };
+
+  // MCQ
+  test.mcq.forEach((q,i)=>{
+    const sel = qs(`input[name="mcq_${i}"]:checked`);
+    const chosen = sel ? Number(sel.value) : null;
+    const correct = q.c;
+    const ok = (chosen!==null && chosen===correct);
+    if(ok) score++;
+    review.mcq.push({
+      i, ok,
+      chosen,
+      correct,
+      q: q.q,
+      a: q.a,
+      exp: q.exp || ""
+    });
+  });
+
+  // Matching
+  test.match.forEach((pair,i)=>{
+    const sel = qs(`select[data-match="${i}"]`);
+    const chosen = sel ? sel.value : "";
+    const correct = pair[1];
+    const ok = (chosen && chosen===correct);
+    if(ok) score++;
+    review.match.push({
+      i, ok,
+      term: pair[0],
+      chosen,
+      correct,
+      exp: (test.matchExp && test.matchExp[i]) ? test.matchExp[i] : ""
+    });
+  });
+
+  // Journal
+  test.journal.forEach((j,i)=>{
+    const user = snap.journal[i];
+    const want = j.lines;
+    const normAmt = x => String(x||"").replace(/[^0-9.]/g,"");
+    const ok = [0,1].every(line=>{
+      return (user[line].account===want[line].account) &&
+             (user[line].type===want[line].type) &&
+             (normAmt(user[line].amount)===String(want[line].amount));
+    });
+    if(ok) score++;
+    review.journal.push({
+      i, ok,
+      q: j.q,
+      why: j.why || "",
+      user,
+      want
+    });
+  });
+
+  qs("#scoreLive").textContent = String(score);
+  const pct = Math.round((score/max)*100);
+
+  const box = qs("#resultBox");
+  box.style.display="block";
+  box.className = "result " + (pct>=80 ? "good" : "bad");
+  box.innerHTML = `
+    <div style="font-weight:800;color:var(--text);font-size:16px;">${score}/${max} • ${pct}%</div>
+    <div class="small" style="margin-top:6px;">
+      ${pct>=80 ? "Nice work. You’re test-ready." : "Not quite yet. Review the answer feedback below and retake the test."}
+    </div>
+    <div class="small" style="margin-top:8px;">Saved automatically.</div>
+  `;
+
+  renderReview(review);
+  saveAttempt(score, max);
+  saveProgress();
+}
+
+function renderReview(review){
+  const area = qs("#reviewArea");
+  area.style.display="block";
+  area.innerHTML = `
+    <div class="qcard" style="border-style:dashed;">
+      <div class="qtop" style="align-items:flex-start;">
+        <div>
+          <div class="qnum">Answer Review <span class="tag">WHY</span></div>
+          <div class="qtext" style="margin-top:6px;color:var(--muted);font-size:13px;line-height:1.5;">
+            You’ll see what you picked, the correct answer, and a quick explanation.
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // MCQ review
+  const mcqWrap = document.createElement("div");
+  mcqWrap.className="qcard";
+  mcqWrap.innerHTML = `<div class="qnum">Multiple Choice Review <span class="tag">MCQ</span></div>`;
+  area.appendChild(mcqWrap);
+
+  review.mcq.forEach(r=>{
+    const chosenTxt = (r.chosen===null) ? "No answer" : `${String.fromCharCode(65+r.chosen)}. ${r.a[r.chosen]}`;
+    const correctTxt = `${String.fromCharCode(65+r.correct)}. ${r.a[r.correct]}`;
+    const div = document.createElement("div");
+    div.className = "revrow " + (r.ok ? "ok" : "bad");
+    div.innerHTML = `
+      <div class="revQ"><strong>Q${r.i+1}.</strong> ${r.q}</div>
+      <div class="revA"><span class="pill ${r.ok?'pillGood':'pillBad'}">${r.ok?'Correct':'Wrong'}</span></div>
+      <div class="revMeta">
+        <div><span class="small">Your answer:</span> ${escapeHtml(chosenTxt)}</div>
+        <div><span class="small">Correct:</span> ${escapeHtml(correctTxt)}</div>
+        ${r.exp ? `<div class="small" style="margin-top:6px;color:var(--muted);">${escapeHtml(r.exp)}</div>` : ``}
+      </div>
+    `;
+    mcqWrap.appendChild(div);
+  });
+
+  // Match review
+  const mWrap = document.createElement("div");
+  mWrap.className="qcard";
+  mWrap.innerHTML = `<div class="qnum">Matching Review <span class="tag">MATCH</span></div>`;
+  area.appendChild(mWrap);
+
+  review.match.forEach(r=>{
+    const chosen = r.chosen || "No selection";
+    const div = document.createElement("div");
+    div.className = "revrow " + (r.ok ? "ok" : "bad");
+    div.innerHTML = `
+      <div class="revQ"><strong>${escapeHtml(r.term)}</strong></div>
+      <div class="revA"><span class="pill ${r.ok?'pillGood':'pillBad'}">${r.ok?'Correct':'Wrong'}</span></div>
+      <div class="revMeta">
+        <div><span class="small">Your match:</span> ${escapeHtml(chosen)}</div>
+        <div><span class="small">Correct:</span> ${escapeHtml(r.correct)}</div>
+        ${r.exp ? `<div class="small" style="margin-top:6px;color:var(--muted);">${escapeHtml(r.exp)}</div>` : ``}
+      </div>
+    `;
+    mWrap.appendChild(div);
+  });
+
+  // Journal review
+  const jWrap = document.createElement("div");
+  jWrap.className="qcard";
+  jWrap.innerHTML = `<div class="qnum">Journal Entry Review <span class="tag">JE</span></div>`;
+  area.appendChild(jWrap);
+
+  review.journal.forEach(r=>{
+    const u0=r.user[0]||{}, u1=r.user[1]||{};
+    const w0=r.want[0], w1=r.want[1];
+    const userLines = `${u0.type||"?"} ${u0.account||"(account)"} $${u0.amount||""}  |  ${u1.type||"?"} ${u1.account||"(account)"} $${u1.amount||""}`;
+    const wantLines = `${w0.type} ${w0.account} $${w0.amount}  |  ${w1.type} ${w1.account} $${w1.amount}`;
+    const div = document.createElement("div");
+    div.className = "revrow " + (r.ok ? "ok" : "bad");
+    div.innerHTML = `
+      <div class="revQ"><strong>JE${r.i+1}.</strong> ${escapeHtml(r.q)}</div>
+      <div class="revA"><span class="pill ${r.ok?'pillGood':'pillBad'}">${r.ok?'Correct':'Wrong'}</span></div>
+      <div class="revMeta">
+        <div><span class="small">Your entry:</span> ${escapeHtml(userLines)}</div>
+        <div><span class="small">Correct entry:</span> ${escapeHtml(wantLines)}</div>
+        ${r.why ? `<div class="small" style="margin-top:6px;color:var(--muted);">${escapeHtml(r.why)}</div>` : ``}
+      </div>
+    `;
+    jWrap.appendChild(div);
+  });
+
+  // Scroll to review
+  setTimeout(()=>area.scrollIntoView({behavior:"smooth", block:"start"}), 100);
+}
+
+
+/* ---------- Timer ---------- */
+let timeLeft = 20*60;
+function tick(){
+  const m = Math.floor(timeLeft/60);
+  const s = timeLeft%60;
+  qs("#timerPill").textContent = `⏱ ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  if(timeLeft<=0){
+    qs("#timerPill").textContent = "⏱ 00:00";
+    grade();
+    return;
+  }
+  timeLeft--;
+  if(timeLeft%10===0) saveProgress();
+  setTimeout(tick,1000);
+}
+
+/* ---------- Progress Bar ---------- */
+function updateProgress(){
+  const snap = snapshot();
+  const total = test.mcq.length + test.match.length + test.journal.length;
+  let done = 0;
+  done += snap.mcq.filter(v=>v===0||v).length;
+  done += snap.match.filter(v=>v).length;
+  done += snap.journal.filter(rows=>rows?.every(r=>r.account && r.type && r.amount)).length;
+  const pct = Math.round((done/total)*100);
+  qs("#progressBar").style.width = pct+"%";
+}
+
+/* ---------- Toast ---------- */
+function toast(msg){
+  const t=document.createElement("div");
+  t.style.position="fixed"; t.style.left="50%"; t.style.bottom="18px"; t.style.transform="translateX(-50%)";
+  t.style.padding="10px 12px"; t.style.border="1px solid rgba(255,255,255,.14)"; t.style.borderRadius="12px";
+  t.style.background="rgba(0,0,0,.55)"; t.style.backdropFilter="blur(10px)"; t.style.color="white";
+  t.style.fontWeight="650"; t.style.zIndex=9999; t.style.boxShadow="0 10px 30px rgba(0,0,0,.35)";
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity="0"; t.style.transition="opacity .25s";},900);
+  setTimeout(()=>t.remove(),1200);
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("change", (e)=>{
+  if(e.target.matches("input,select")) updateProgress();
+});
+document.addEventListener("input",(e)=>{ if(e.target.matches("input")) updateProgress(); });
+
+qs("#submitBtn").addEventListener("click", grade);
+qs("#saveBtn").addEventListener("click", saveProgress);
+qs("#resetBtn").addEventListener("click", ()=>{
+  localStorage.removeItem(storeKey);
+  timeLeft = 20*60;
+  render();
+  toast("Reset");
+});
+
+render();
+tick();
+</script>
+  <script src="api-client.js"></script>
+</body>
+</html>

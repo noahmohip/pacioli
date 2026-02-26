@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pacioli — Learning Portal</title>
+  <title>Pacioli — Master Accounting Faster</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -24,6 +24,7 @@
       --red: #f06060;
       --red-dim: rgba(240,96,96,.1);
       --accent: #4f9cf9;
+      --accent2: #06b6d4;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -317,6 +318,103 @@
     .feature-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
     .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
 
+    /* ===== HOW IT WORKS / LEARNING PATH ===== */
+    .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .how-card {
+      padding: 26px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      position: relative; overflow: hidden;
+      transition: border-color .2s, transform .2s;
+    }
+    .how-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .how-num {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: grid; place-items: center;
+      font-family: 'DM Mono', monospace; font-size: 12px;
+      color: #0b1220; font-weight: 700;
+      background: linear-gradient(135deg, rgba(79,156,249,.9), rgba(6,182,212,.85));
+      box-shadow: 0 10px 30px rgba(79,156,249,.18);
+      margin-bottom: 14px;
+    }
+    .how-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .how-desc { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .how-bullets { margin-top: 14px; display: grid; gap: 8px; }
+    .how-bullets span {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--muted);
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+    }
+    .how-bullets span b { color: var(--text); font-weight: 700; }
+
+    /* ===== MINI SIM ===== */
+    .sim-wrap {
+      background: radial-gradient(ellipse 700px 500px at 30% 20%, rgba(79,156,249,.12), transparent 60%),
+                  radial-gradient(ellipse 600px 450px at 80% 60%, rgba(6,182,212,.08), transparent 60%);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 34px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px;
+      align-items: start;
+    }
+    .sim-left h3 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
+    .sim-left p { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 18px; }
+    .sim-chiprow { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em;
+      text-transform: uppercase; color: rgba(255,255,255,.78);
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(79,156,249,.12); border: 1px solid rgba(79,156,249,.25);
+    }
+    .sim-box {
+      background: rgba(13,17,23,.55);
+      border: 1px solid var(--border2); border-radius: 16px;
+      padding: 18px;
+    }
+    .sim-box-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent2); margin-bottom: 10px; }
+    .sim-prompt { font-size: 14px; font-weight: 700; margin-bottom: 14px; line-height: 1.5; }
+    .sim-row {
+      display: grid; grid-template-columns: 72px 1fr 120px;
+      gap: 10px; align-items: center; margin-bottom: 10px;
+    }
+    .sim-row label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); letter-spacing: .04em; }
+    .sim-select, .sim-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    .sim-input { font-family: 'DM Mono', monospace; }
+    .sim-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .sim-actions button {
+      flex: 1; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text); font-weight: 700; cursor: pointer;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .sim-actions button.primary { background: linear-gradient(135deg, rgba(79,156,249,.95), rgba(6,182,212,.9)); border-color: rgba(79,156,249,.55); color: #09121f; }
+    .sim-actions button:hover { transform: translateY(-1px); border-color: var(--border2); background: var(--surface3); }
+    .sim-actions button.primary:hover { filter: brightness(1.03); }
+    .sim-result {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size: 13px; line-height: 1.6;
+    }
+    .sim-result.ok { border-color: rgba(45,186,126,.45); background: rgba(45,186,126,.08); color: var(--green); }
+    .sim-result.bad { border-color: rgba(240,96,96,.45); background: rgba(240,96,96,.08); color: var(--red); }
+
+    /* ===== TESTIMONIALS ===== */
+    .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .test-card {
+      padding: 26px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      position: relative; overflow: hidden;
+    }
+    .test-quote { font-size: 15px; color: var(--text); line-height: 1.75; }
+    .test-meta { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .test-name { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); letter-spacing: .06em; text-transform: uppercase; }
+    .stars { display: inline-flex; gap: 2px; opacity: .95; }
+    .stars span { color: var(--gold); font-size: 14px; }
+
     /* ===== QUIZ SPOTLIGHT ===== */
     .quiz-spotlight {
       background: var(--surface); border: 1px solid var(--border);
@@ -383,6 +481,7 @@
       .hero { padding: 100px 20px 60px; }
       .section { padding: 60px 20px; }
       .quiz-spotlight { grid-template-columns: 1fr; padding: 28px; gap: 28px; }
+      .sim-wrap { grid-template-columns: 1fr; padding: 22px; }
       .stat-item { padding: 16px 20px; }
       .cta-banner { padding: 60px 20px; }
     }
@@ -527,8 +626,10 @@
       <div class="nav-brand-text">Pacioli<small>Learning Portal</small></div>
     </a>
     <div class="nav-spacer"></div>
+    <a href="#how" class="nav-link">How It Works</a>
+    <a href="#demo" class="nav-link">Mini‑Sim</a>
+    <a href="#students" class="nav-link">For Students</a>
     <a href="#chapters" class="nav-link">Chapters</a>
-    <a href="#features" class="nav-link">Features</a>
     <a href="dashboard.html" class="nav-btn" style="font-size:12px;gap:6px;display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a><a href="chapter1.html" class="nav-btn" style="font-size:12px;">Ch 1</a><a href="chapter2.html" class="nav-btn green" style="font-size:12px;">Ch 2</a>
     <div id="navAuthWrap">
       <!-- Populated by Firebase auth state -->
@@ -537,6 +638,11 @@
         Log In
       </button>
     </div>
+  
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="chapter1.html" class="nav-link">Chapter 1</a>
+    <a href="chapter2.html" class="nav-link">Chapter 2</a>
+    <a href="test.html" class="nav-link">Test</a>
   </nav>
 
   <div id="toast"></div>
@@ -565,19 +671,148 @@
   <section class="hero" id="home">
     <canvas class="money-canvas" id="moneyCanvas"></canvas>
     <div class="hero-inner">
-      <div class="hero-eyebrow">Chapters 1 &amp; 2 are live now</div>
-      <h1>Accounting, finally<br><em>built to stick</em></h1>
-      <p class="hero-sub">14 structured chapters covering everything from business basics to advanced financial statements — with interactive tools, quizzes, and cloud progress tracking built in.</p>
+      <div class="hero-eyebrow">Modern tech finance aesthetic · student-first content</div>
+      <h1>Master Accounting<br><em>Faster</em></h1>
+      <p class="hero-sub">Step-by-step lessons, interactive practice, and zero confusion — wrapped in a sleek, modern interface. Learn the logic behind debits &amp; credits (and actually remember it).</p>
       <div class="hero-actions">
-        <a href="chapter1.html" class="btn-primary">Start Chapter 1 →</a>
-        <a href="chapter2.html" class="btn-secondary" style="display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:10px;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3);color:#d4a843;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;text-decoration:none;transition:opacity .15s;">Chapter 2 →</a>
-        <a href="#chapters" class="btn-secondary">View All Chapters</a>
+        <a href="chapter1.html" class="btn-primary">Start Free →</a>
+        <a href="#chapters" class="btn-secondary" style="border-color:rgba(79,156,249,.28);background:rgba(79,156,249,.08);">Explore Curriculum</a>
+        <button class="btn-secondary" onclick="openAuthModal()">Sign in to Save Progress</button>
       </div>
       <div class="stats-strip">
+        <div class="stat-item"><div class="stat-num"><span>20</span>min</div><div class="stat-label">Focused Lessons</div></div>
         <div class="stat-item"><div class="stat-num"><span>14</span></div><div class="stat-label">Chapters</div></div>
-        <div class="stat-item"><div class="stat-num"><span>65</span>+</div><div class="stat-label">Quiz Questions</div></div>
-        <div class="stat-item"><div class="stat-num"><span>2</span></div><div class="stat-label">Simulators</div></div>
+        <div class="stat-item"><div class="stat-num"><span>65</span>+</div><div class="stat-label">Chapter Quizzes</div></div>
         <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Practice</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="section" style="padding-top:70px">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">Learn → Practice → <em>Master</em></h2>
+    <p class="section-sub">Same simple loop every chapter: you learn the idea, you apply it immediately, and you lock it in with quiz &amp; review.</p>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">01</div>
+        <div class="how-title">Learn</div>
+        <div class="how-desc">Short explanations that focus on the “why,” not just definitions. You’ll understand the system before you memorize anything.</div>
+        <div class="how-bullets">
+          <span>✓ <b>Quick lessons</b> with examples</span>
+          <span>✓ Clear visuals + plain English</span>
+        </div>
+      </div>
+      <div class="how-card">
+        <div class="how-num">02</div>
+        <div class="how-title">Practice</div>
+        <div class="how-desc">Interactive journal entries and tools that respond instantly. Make mistakes safely — then correct them fast.</div>
+        <div class="how-bullets">
+          <span>✓ <b>Journal entries</b> with feedback</span>
+          <span>✓ Live A/L/E changes</span>
+        </div>
+      </div>
+      <div class="how-card">
+        <div class="how-num">03</div>
+        <div class="how-title">Master</div>
+        <div class="how-desc">Chapter quizzes + review that point you to exactly what to study next (no more “what do I even do?” moments).</div>
+        <div class="how-bullets">
+          <span>✓ <b>Quiz &amp; review</b> in ~20 minutes</span>
+          <span>✓ Retake until it sticks</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINI SIMULATION -->
+  <section id="demo" class="section" style="padding-top:0">
+    <div class="section-label">Try a Mini‑Simulation</div>
+    <h2 class="section-title">Post one entry and watch it <em>balance</em></h2>
+    <p class="section-sub">Record a $5,000 equipment purchase. If your entry is wrong, Pacioli tells you why — instantly.</p>
+
+    <div class="sim-wrap">
+      <div class="sim-left">
+        <h3>Record a $5,000 Equipment Purchase</h3>
+        <p>Scenario: You bought equipment for cash. What accounts do you debit and credit? Keep it simple: one debit, one credit.</p>
+        <div class="sim-chiprow">
+          <span class="chip">Instant feedback</span>
+          <span class="chip">No penalties</span>
+          <span class="chip">Repeatable</span>
+        </div>
+      </div>
+      <div class="sim-box" aria-label="Mini journal entry simulator">
+        <div class="sim-box-title">Mini Journal Entry</div>
+        <div class="sim-prompt">Choose your debit and credit:</div>
+        <div class="sim-row">
+          <label>Debit</label>
+          <select class="sim-select" id="debitAccount">
+            <option value="Equipment">Equipment</option>
+            <option value="Cash">Cash</option>
+            <option value="Accounts Payable">Accounts Payable</option>
+            <option value="Supplies">Supplies</option>
+          </select>
+          <input class="sim-input" id="debitAmt" value="5000" inputmode="numeric" />
+        </div>
+        <div class="sim-row">
+          <label>Credit</label>
+          <select class="sim-select" id="creditAccount">
+            <option value="Cash">Cash</option>
+            <option value="Equipment">Equipment</option>
+            <option value="Accounts Payable">Accounts Payable</option>
+            <option value="Service Revenue">Service Revenue</option>
+          </select>
+          <input class="sim-input" id="creditAmt" value="5000" inputmode="numeric" />
+        </div>
+        <div class="sim-actions">
+          <button class="primary" id="postEntryBtn">Post Entry</button>
+          <button id="resetEntryBtn">Reset</button>
+        </div>
+        <div class="sim-result" id="simResult">Tip: Equipment goes up with a debit. Cash goes down with a credit.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILT FOR STUDENTS -->
+  <section id="students" class="section" style="padding-top:0">
+    <div class="section-label">Built for Students</div>
+    <h2 class="section-title">Everything you need to stay on track</h2>
+    <p class="section-sub">Clear lessons, progress tracking, and exam prep tools — so you don’t waste time figuring out what to do next.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon blue">📈</div>
+        <div class="feature-title">Progress Tracking</div>
+        <p class="feature-desc">Checklists + saved quiz scores help you see what’s done, what’s next, and what needs review.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon teal">⏱️</div>
+        <div class="feature-title">Bite‑Sized Lessons</div>
+        <p class="feature-desc">Focused ~20 minute modules that explain the point, show an example, then let you practice immediately.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon gold">🎓</div>
+        <div class="feature-title">Exam Prep</div>
+        <p class="feature-desc">Repeatable mastery checks per chapter — retake until you’re confident (and the score proves it).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT STUDENTS SAY -->
+  <section id="reviews" class="section" style="padding-top:0">
+    <div class="section-label">What Students Say</div>
+    <h2 class="section-title">Confidence feels different</h2>
+    <p class="section-sub">When the logic clicks, studying stops being stressful.</p>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-quote">“Accounting finally makes sense. The mini‑sims made debits &amp; credits feel obvious.”</div>
+        <div class="test-meta"><div class="test-name">Sarah M.</div><div class="stars" aria-label="5 stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div>
+      </div>
+      <div class="test-card">
+        <div class="test-quote">“I passed my exam in 3 weeks. The quizzes tell you exactly what to fix.”</div>
+        <div class="test-meta"><div class="test-name">Jason R.</div><div class="stars" aria-label="5 stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div>
+      </div>
+      <div class="test-card">
+        <div class="test-quote">“Best part: it’s not just reading. You do something right away and it sticks.”</div>
+        <div class="test-meta"><div class="test-name">Alyssa K.</div><div class="stars" aria-label="5 stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div>
       </div>
     </div>
   </section>
@@ -586,92 +821,16 @@
   <section id="chapters" class="section">
     <div class="section-label">Curriculum</div>
     <h2 class="section-title">All 14 Chapters</h2>
-    <p class="section-sub">Chapters 1 &amp; 2 are fully built with interactive tools, 65+ quiz questions each, and progress tracking. Chapters 3–14 are scaffolded and ready for content.</p>
+    <p class="section-sub">Chapters 1 &amp; 2 are live with interactive tools, mastery checks, and progress tracking. Chapters 3–14 are scaffolded and ready for content.</p>
     <div class="chapters-grid" id="chaptersGrid"></div>
   </section>
 
-  <!-- FEATURES -->
-  <section id="features" class="section" style="padding-top:0">
-    <div class="section-label">Why It Works</div>
-    <h2 class="section-title">Built for understanding,<br><em>not</em> memorization</h2>
-    <p class="section-sub">Every tool is designed to make abstract concepts click — not just get you through the exam.</p>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon teal">⚖️</div>
-        <div class="feature-title">Live Equation Simulator</div>
-        <p class="feature-desc">Drag sliders to change Assets, Liabilities, and Equity in real time. Watch the accounting equation balance — or break — as you adjust each value.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon gold">📒</div>
-        <div class="feature-title">Try a Journal Entry</div>
-        <p class="feature-desc">Record debit and credit entries and immediately see how each transaction moves the A/L/E balances. Undo, redo, start over — no stakes, just learning.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon blue">🎯</div>
-        <div class="feature-title">Mastery Check Quiz</div>
-        <p class="feature-desc">65+ questions, 15 drawn randomly every attempt. Results show exactly which sections you missed — with one-click links back to the lesson.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon purple">☁️</div>
-        <div class="feature-title">Progress Syncs Everywhere</div>
-        <p class="feature-desc">Sign in with Google and your checklist and quiz scores save automatically. Pick up right where you left off on any device.</p>
-      </div>
-    </div>
-
-    <div class="quiz-spotlight">
-      <div class="quiz-spotlight-text">
-        <div class="section-label">Mastery Check</div>
-        <h3>Know exactly where<br>to study next</h3>
-        <p>After every quiz, you see a breakdown of which sections you missed — not just a number. Click any section in the results and jump straight there.</p>
-        <div class="quiz-stat-row">
-          <div class="quiz-stat"><div class="quiz-stat-num">65</div><div class="quiz-stat-label">Questions</div></div>
-          <div class="quiz-stat"><div class="quiz-stat-num">7</div><div class="quiz-stat-label">Topics</div></div>
-          <div class="quiz-stat"><div class="quiz-stat-num">∞</div><div class="quiz-stat-label">Attempts</div></div>
-        </div>
-      </div>
-      <div class="quiz-mockup">
-        <div class="qm-label">Question 3 / 15</div>
-        <div class="qm-q">The accounting equation is:</div>
-        <div class="qm-opt"><span class="qm-letter">A</span>Assets = Revenue − Expenses</div>
-        <div class="qm-opt correct"><span class="qm-letter">B</span>Assets = Liabilities + Stockholders' Equity ✓</div>
-        <div class="qm-opt"><span class="qm-letter">C</span>Profit = Revenues − Expenses</div>
-        <div class="qm-opt"><span class="qm-letter">D</span>Liabilities = Assets + Equity</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROGRESS SECTION -->
-  <div class="progress-section">
-    <div class="section">
-      <div class="section-label">Your Progress</div>
-      <h2 class="section-title">Learning that follows you</h2>
-      <p class="section-sub">Sign in once and everything saves automatically — no accounts to manage beyond your Google login.</p>
-      <div class="progress-cards">
-        <div class="progress-card">
-          <div class="progress-card-icon">✅</div>
-          <div class="progress-card-title">Checklist Sync</div>
-          <p class="progress-card-desc">Check off each topic as you finish it. Saves instantly and restores on every device you sign in from.</p>
-        </div>
-        <div class="progress-card">
-          <div class="progress-card-icon">🏆</div>
-          <div class="progress-card-title">Quiz Scores Saved</div>
-          <p class="progress-card-desc">Your recap quiz score is stored per chapter. Retake any quiz — previous scores stay until you beat them.</p>
-        </div>
-        <div class="progress-card">
-          <div class="progress-card-icon">📱</div>
-          <div class="progress-card-title">Any Device</div>
-          <p class="progress-card-desc">Progress lives in the cloud, not the browser. Switch from laptop to phone mid-chapter without losing a checkbox.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- CTA -->
   <div class="cta-banner">
-    <h2>Ready to get started?</h2>
-    <p>Chapter 1 covers business basics, ethics, GAAP, the accounting equation, transactions, and all four financial statements — fully interactive.</p>
+    <h2>Ready to start?</h2>
+    <p>Jump into Chapter 1 and try the tools right away — or sign in with Google to save your progress across devices.</p>
     <div class="cta-actions">
-      <a href="chapter1.html" class="btn-primary">Open Chapter 1 →</a>
+      <a href="chapter1.html" class="btn-primary">Start Chapter 1 →</a>
       <button class="btn-secondary" onclick="openAuthModal()">Sign In with Google</button>
     </div>
   </div>
@@ -751,57 +910,187 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
 
-    // ── Falling money ────────────────────────────────────────────
+    // ── Mini-sim logic ─────────────────────────────────────────
+    (function() {
+      const debitAccount  = document.getElementById('debitAccount');
+      const creditAccount = document.getElementById('creditAccount');
+      const debitAmt      = document.getElementById('debitAmt');
+      const creditAmt     = document.getElementById('creditAmt');
+      const postBtn       = document.getElementById('postEntryBtn');
+      const resetBtn      = document.getElementById('resetEntryBtn');
+      const result        = document.getElementById('simResult');
+      if (!postBtn) return;
+
+      const fmt = (n) => {
+        const x = Number(n);
+        if (!Number.isFinite(x)) return '—';
+        return '$' + x.toLocaleString();
+      };
+
+      function setResult(type, html) {
+        result.classList.remove('ok', 'bad');
+        if (type) result.classList.add(type);
+        result.innerHTML = html;
+      }
+
+      function getAmt(el) {
+        const raw = String(el.value || '').replace(/[^0-9.]/g, '');
+        const num = Number(raw);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      postBtn.addEventListener('click', () => {
+        const dAcc = debitAccount.value;
+        const cAcc = creditAccount.value;
+        const d = getAmt(debitAmt);
+        const c = getAmt(creditAmt);
+
+        if (!Number.isFinite(d) || !Number.isFinite(c) || d <= 0 || c <= 0) {
+          setResult('bad', 'Enter valid positive amounts for both Debit and Credit.');
+          return;
+        }
+        if (Math.round(d * 100) !== Math.round(c * 100)) {
+          setResult('bad', `Not balanced: Debit is <b>${fmt(d)}</b> but Credit is <b>${fmt(c)}</b>. Make them equal.`);
+          return;
+        }
+        if (dAcc === 'Equipment' && cAcc === 'Cash' && Math.round(d) === 5000) {
+          setResult('ok', `✅ Correct. <b>Debit Equipment</b> and <b>Credit Cash</b> for <b>${fmt(d)}</b>. Equipment increases (debit). Cash decreases (credit).`);
+          return;
+        }
+
+        // Helpful hints
+        const hints = [];
+        if (dAcc !== 'Equipment') hints.push('Equipment is the asset you’re gaining → usually <b>debit Equipment</b>.');
+        if (cAcc !== 'Cash') hints.push('You paid cash → usually <b>credit Cash</b>.');
+        if (dAcc === cAcc) hints.push('Debit and credit shouldn’t be the same account in this scenario.');
+        if (Math.round(d) !== 5000) hints.push('The scenario amount is <b>$5,000</b>.');
+
+        setResult('bad', `Almost. For “bought equipment for cash,” the classic entry is <b>Debit Equipment</b>, <b>Credit Cash</b> (${fmt(d)}).<br><br>${hints.map(h=>`• ${h}`).join('<br>')}`);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        debitAccount.value = 'Equipment';
+        creditAccount.value = 'Cash';
+        debitAmt.value = '5000';
+        creditAmt.value = '5000';
+        setResult('', 'Tip: Equipment goes up with a debit. Cash goes down with a credit.');
+      });
+    })();
+
+    // ── Hero wireframe + DR/CR particles ────────────────────────
     (function() {
       const canvas = document.getElementById('moneyCanvas');
       const hero   = canvas.parentElement;
       const ctx    = canvas.getContext('2d');
-      let w, h;
-      const BILLS = [
-        {bg:"#1a3a1e",fg:"#2dba7e",label:"$100"},
-        {bg:"#1e2f1a",fg:"#4ddf9a",label:"$50"},
-        {bg:"#2a2010",fg:"#d4a843",label:"$20"},
-        {bg:"#12201a",fg:"#1e9e68",label:"$1"},
-      ];
-      function resize() { w=canvas.width=hero.offsetWidth; h=canvas.height=hero.offsetHeight; }
-      function makeBill(sy) {
-        const b=BILLS[Math.floor(Math.random()*BILLS.length)], bw=46+Math.random()*20, bh=bw*.44;
-        return {x:Math.random()*(w+60)-30, y:sy!==undefined?sy:-bh-Math.random()*40,
-          bw,bh,speed:.5+Math.random()*1.1,wobbleAmp:16+Math.random()*28,
-          wobbleFreq:.011+Math.random()*.018,wobblePhase:Math.random()*Math.PI*2,
-          rot:(Math.random()-.5)*.5,rotSpeed:(Math.random()-.5)*.018,
-          alpha:.13+Math.random()*.22,frame:Math.random()*200,
-          bg:b.bg,fg:b.fg,label:b.label};
+      let w, h, t = 0;
+      function resize() { w = canvas.width = hero.offsetWidth; h = canvas.height = hero.offsetHeight; }
+      resize(); window.addEventListener('resize', resize);
+
+      // A lightweight "rhombicuboctahedron-ish" wireframe: points on a sphere + neighbor links.
+      const PTS = 34;
+      const points = Array.from({ length: PTS }, () => {
+        const u = Math.random() * Math.PI * 2;
+        const v = Math.acos(2 * Math.random() - 1);
+        const r = 1;
+        return { x: r * Math.cos(u) * Math.sin(v), y: r * Math.sin(u) * Math.sin(v), z: r * Math.cos(v) };
+      });
+
+      // Precompute neighbor edges (closest k neighbors)
+      const edges = [];
+      const K = 3;
+      for (let i = 0; i < points.length; i++) {
+        const dists = [];
+        for (let j = 0; j < points.length; j++) {
+          if (i === j) continue;
+          const dx = points[i].x - points[j].x;
+          const dy = points[i].y - points[j].y;
+          const dz = points[i].z - points[j].z;
+          dists.push([j, dx*dx + dy*dy + dz*dz]);
+        }
+        dists.sort((a,b)=>a[1]-b[1]);
+        for (let k = 0; k < K; k++) {
+          const j = dists[k][0];
+          if (i < j) edges.push([i, j]);
+        }
       }
-      function drawBill(b) {
-        ctx.save(); ctx.globalAlpha=b.alpha;
-        ctx.translate(b.x+Math.sin(b.frame*b.wobbleFreq+b.wobblePhase)*b.wobbleAmp,b.y);
-        ctx.rotate(b.rot);
-        const rx=b.bw/2,ry=b.bh/2,c=3;
-        ctx.beginPath();
-        ctx.moveTo(-rx+c,-ry);ctx.lineTo(rx-c,-ry);ctx.quadraticCurveTo(rx,-ry,rx,-ry+c);
-        ctx.lineTo(rx,ry-c);ctx.quadraticCurveTo(rx,ry,rx-c,ry);
-        ctx.lineTo(-rx+c,ry);ctx.quadraticCurveTo(-rx,ry,-rx,ry-c);
-        ctx.lineTo(-rx,-ry+c);ctx.quadraticCurveTo(-rx,-ry,-rx+c,-ry);ctx.closePath();
-        ctx.fillStyle=b.bg;ctx.fill();
-        ctx.strokeStyle=b.fg;ctx.lineWidth=.7;ctx.globalAlpha=b.alpha*.6;
-        ctx.strokeRect(-rx+2.5,-ry+2.5,b.bw-5,b.bh-5);
-        ctx.globalAlpha=b.alpha*.4;
-        ctx.beginPath();ctx.ellipse(0,0,rx*.22,ry*.52,0,0,Math.PI*2);
-        ctx.strokeStyle=b.fg;ctx.lineWidth=.8;ctx.stroke();
-        ctx.globalAlpha=b.alpha*.9;ctx.fillStyle=b.fg;
-        ctx.font=`bold ${b.bh*.34}px "DM Mono",monospace`;
-        ctx.textBaseline='middle';
-        ctx.textAlign='left';ctx.fillText(b.label,-rx+4.5,0);
-        ctx.textAlign='right';ctx.fillText(b.label,rx-4.5,0);
-        ctx.restore();
+
+      const labels = Array.from({ length: 18 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        s: (Math.random() < 0.5 ? 'DR' : 'CR'),
+        v: 0.25 + Math.random() * 0.55,
+        a: 0.10 + Math.random() * 0.16,
+        size: 10 + Math.random() * 10,
+      }));
+
+      function rotateY(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c };
       }
-      resize(); window.addEventListener('resize',resize);
-      const bills=Array.from({length:22},()=>makeBill(Math.random()*(h+60)-30));
+      function rotateX(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c };
+      }
+      function project(p) {
+        const scale = Math.min(w, h) * 0.22;
+        const z = p.z + 2.6;
+        const f = 1 / z;
+        return { x: w * 0.73 + p.x * scale * f, y: h * 0.28 + p.y * scale * f, f };
+      }
+
       function draw() {
-        ctx.clearRect(0,0,w,h);
-        if (Math.random()<.02&&bills.length<24) bills.push(makeBill());
-        bills.forEach((b,i)=>{b.frame++;b.y+=b.speed;b.rot+=b.rotSpeed;drawBill(b);if(b.y>h+b.bh+10)bills[i]=makeBill();});
+        t += 0.010;
+        ctx.clearRect(0, 0, w, h);
+
+        // soft glow sweep
+        const g = ctx.createRadialGradient(w*0.72, h*0.28, 10, w*0.72, h*0.28, Math.min(w,h)*0.65);
+        g.addColorStop(0, 'rgba(79,156,249,.12)');
+        g.addColorStop(.45, 'rgba(6,182,212,.06)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,w,h);
+
+        // update and draw DR/CR labels
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        labels.forEach(l => {
+          l.y += l.v;
+          if (l.y > h + 30) { l.y = -30; l.x = Math.random() * w; l.s = (Math.random() < .5 ? 'DR' : 'CR'); }
+          ctx.globalAlpha = l.a;
+          ctx.font = `600 ${l.size}px "DM Mono", monospace`;
+          ctx.fillStyle = l.s === 'DR' ? 'rgba(6,182,212,1)' : 'rgba(79,156,249,1)';
+          ctx.fillText(l.s, l.x, l.y);
+        });
+        ctx.restore();
+
+        // rotate & project points
+        const rot = points.map(p => project(rotateX(rotateY(p, t*1.1), t*0.85)));
+
+        // edges
+        ctx.save();
+        ctx.lineWidth = 1;
+        edges.forEach(([i, j]) => {
+          const a = rot[i], b = rot[j];
+          const alpha = Math.min(a.f, b.f) * 0.85;
+          ctx.globalAlpha = 0.26 + alpha * 0.20;
+          ctx.strokeStyle = 'rgba(79,156,249,1)';
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        });
+
+        // nodes
+        rot.forEach(p => {
+          ctx.globalAlpha = 0.35 + p.f * 0.22;
+          ctx.fillStyle = 'rgba(6,182,212,1)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.2 + p.f * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
         requestAnimationFrame(draw);
       }
       draw();
@@ -823,12 +1112,13 @@
         trail.forEach((pt,i)=>{
           const p=i/TRAIL,r=(1-p)*4.5,a=(1-p)*.45*(1-p);
           ctx.beginPath();ctx.arc(pt.x,pt.y,Math.max(.1,r),0,Math.PI*2);
-          ctx.fillStyle=`rgba(45,186,126,${a})`;ctx.fill();
+          ctx.fillStyle=`rgba(79,156,249,${a})`;ctx.fill();
         });
         requestAnimationFrame(draw);
       }
       draw();
     })();
   </script>
+  <script src="api-client.js"></script>
 </body>
 </html>
